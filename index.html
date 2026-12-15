@@ -258,6 +258,18 @@ dialog::backdrop{background:rgba(36,27,22,.6)}
 .quedan{color:var(--suave);font-weight:700}
 .quedan.bajo{color:var(--aviso)}.quedan.agotado{color:var(--error)}
 .np-lista{background:#fff;border:1px solid var(--linea);border-radius:var(--r-tarjeta);padding:4px 14px;margin-top:14px}
+/* «+ Nuevo cliente» dentro de Nuevo pedido */
+.np-cli-fila{display:flex;gap:8px;align-items:stretch}
+.np-cli-fila .campo{flex:1;min-width:0}
+.np-cli-fila .btn{flex:none;white-space:nowrap}
+.np-nuevo-cli{margin:10px 0 0;padding:14px;background:var(--papel);border:1.5px dashed var(--linea-campo);border-radius:var(--r-tarjeta)}
+.np-nuevo-cli h3{margin:0 0 10px;font-size:16px;font-weight:800}
+.np-nc-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.np-nc-campos .lbl{margin-top:0}
+.np-nc-campos .ancho{grid-column:1/-1}
+.np-nc-acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+.np-nc-error{margin:8px 0 0;color:var(--error);font-size:14px;font-weight:700}
+@media (max-width:480px){.np-nc-campos{grid-template-columns:minmax(0,1fr)}.np-cli-fila{flex-wrap:wrap}.np-cli-fila .btn{width:100%;justify-content:center}.np-nc-acc .btn{flex:1;justify-content:center}}
 .remision{position:relative;background:var(--kraft-100);border-radius:0 0 var(--r-tarjeta) var(--r-tarjeta);margin-top:10px;padding:16px;position:sticky;top:0}
 .remision::before{content:'';position:absolute;left:0;right:0;top:-9px;height:10px;background:radial-gradient(circle at 7px 0,transparent 5.5px,var(--kraft-100) 6px) 0 0/14px 10px repeat-x}
 .remision h3{font-family:var(--f-titular);font-stretch:condensed;font-weight:800;font-size:1.3rem;margin:0 0 2px}
@@ -494,7 +506,7 @@ var NEGOCIOS = {
   },
 
   motos: {
-    etiqueta: 'Repuestos de motos',
+    etiqueta: 'Motos',
     nombre: 'MotoLujos Ejemplo',
     app: 'MotoLujos',
     marca: 'MOTOLUJOS', marcaSub: 'Lujos y repuestos · Ejemplo',
@@ -784,6 +796,18 @@ const ui = { catQ: '', catCat: 'Todo', cajon: false, catCli: '', pedFiltro: 'Tod
 /* ---------- Consultas ---------- */
 const prod = id => S.productos.find(p => p.id === +id);
 const cli = id => S.clientes.find(c => c.id === +id);
+/* Alta de clientes: ÚNICA función para crear clientes (la usa «Nuevo pedido»; la sección Clientes lee S.clientes).
+   Si ya hay uno con el mismo nombre (sin contar mayúsculas, tildes ni espacios de más) lo devuelve y no crea otro. */
+const limpiaTxt = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+const claveNombre = s => limpiaTxt(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function crearCliente(d) {
+  const nombre = limpiaTxt(d.nombre);
+  const ya = S.clientes.find(c => claveNombre(c.nombre) === claveNombre(nombre));
+  if (ya) return { c: ya, nuevo: false };
+  const c = { id: S.clientes.reduce((m, x) => Math.max(m, +x.id || 0), 0) + 1, nombre, contacto: limpiaTxt(d.contacto) || '—', barrio: limpiaTxt(d.barrio) || 'Sin barrio', tel: limpiaTxt(d.tel) || '—' };
+  S.clientes.push(c); guardar();
+  return { c, nuevo: true };
+}
 const prov = id => S.proveedores.find(p => p.id === +id);
 const ped = id => S.pedidos.find(p => p.id === id);
 const com = id => S.compras.find(c => c.id === id);
@@ -944,11 +968,46 @@ function npRefrescar(pid) {
   $('#np-total').textContent = plata(npTotal());
   $('#np-ok').disabled = !ui.np.cli || !Object.values(ui.np.items).some(c => c > 0);
 }
+function npOpcionesCli() {
+  return '<option value="">Elige un cliente…</option>' + S.clientes.map(c => `<option value="${c.id}"${+ui.np.cli === c.id ? ' selected' : ''}>${esc(c.nombre)}${c.barrio ? ' (' + esc(c.barrio) + ')' : ''}</option>`).join('');
+}
+function npNcForm() {
+  return `<h3 id="nc-titulo">Nuevo cliente</h3><div class="np-nc-campos">
+    <div class="ancho"><label class="lbl" for="nc-nombre">Nombre del cliente (obligatorio)</label><input class="campo" id="nc-nombre" type="text" autocomplete="off" aria-required="true" aria-describedby="nc-error" maxlength="80"></div>
+    <div><label class="lbl" for="nc-tel">Teléfono / WhatsApp</label><input class="campo" id="nc-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="Opcional" maxlength="30"></div>
+    <div><label class="lbl" for="nc-barrio">Barrio</label><input class="campo" id="nc-barrio" type="text" autocomplete="off" placeholder="Opcional" maxlength="60"></div>
+    <div class="ancho"><label class="lbl" for="nc-contacto">Persona de contacto</label><input class="campo" id="nc-contacto" type="text" autocomplete="off" placeholder="Opcional" maxlength="60"></div></div>
+    <p class="np-nc-error" id="nc-error" role="alert" hidden></p>
+    <div class="np-nc-acc"><button type="button" class="btn btn-b" data-a="npNcCancelar">Cancelar</button><button type="button" class="btn btn-p" data-a="npNcGuardar">${ic('check')}Guardar cliente</button></div>`;
+}
+function npNcAbrir() {
+  const f = $('#np-nc'); if (!f) return;
+  if (f.hidden) { f.innerHTML = npNcForm(); f.hidden = false; $('#np-nc-abrir').setAttribute('aria-expanded', 'true'); }
+  $('#nc-nombre').focus();
+}
+function npNcCerrar(foco = true) {
+  const f = $('#np-nc'); if (!f || f.hidden) return false;
+  f.hidden = true; f.innerHTML = '';
+  const b = $('#np-nc-abrir'); b.setAttribute('aria-expanded', 'false'); if (foco) b.focus();
+  return true;
+}
+function npNcGuardar() {
+  const v = id => $('#' + id).value, campo = $('#nc-nombre'), err = $('#nc-error');
+  if (!limpiaTxt(v('nc-nombre'))) {
+    err.textContent = 'Escribe el nombre del cliente.'; err.hidden = false;
+    campo.setAttribute('aria-invalid', 'true'); campo.focus(); return;
+  }
+  const r = crearCliente({ nombre: v('nc-nombre'), tel: v('nc-tel'), barrio: v('nc-barrio'), contacto: v('nc-contacto') });
+  ui.np.cli = String(r.c.id);
+  const sel = $('#np-cli'); sel.innerHTML = npOpcionesCli(); sel.value = ui.np.cli;
+  npNcCerrar(false); sel.focus(); npRefrescar();
+  aviso(r.nuevo ? `Cliente creado: ${r.c.nombre}.` : `«${r.c.nombre}» ya existía: quedó seleccionado.`);
+}
 function dlgNuevo() {
   return `<div class="dlg">
   <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Nuevo pedido</h2><p>Elige el cliente y suma productos. El total se calcula solo y al confirmar se descuenta de la bodega.</p></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
   <div class="dlg-cuerpo"><div class="np-grid"><div>
-    <div class="grupo"><label class="lbl" for="np-cli">Cliente</label><select class="campo" id="np-cli"><option value="">Elige un cliente…</option>${S.clientes.map(c => `<option value="${c.id}"${+ui.np.cli === c.id ? ' selected' : ''}>${esc(c.nombre)} (${esc(c.barrio)})</option>`).join('')}</select></div>
+    <div class="grupo"><label class="lbl" for="np-cli">Cliente</label><div class="np-cli-fila"><select class="campo" id="np-cli">${npOpcionesCli()}</select><button type="button" class="btn btn-b" id="np-nc-abrir" data-a="npNcAbrir" aria-expanded="false" aria-controls="np-nc">${ic('mas')}Nuevo cliente</button></div><div class="np-nuevo-cli" id="np-nc" role="group" aria-labelledby="nc-titulo" hidden></div></div>
     <label class="lbl" for="np-q">Buscar producto</label><div class="buscador" style="max-width:none">${ic('buscar')}<input class="campo" id="np-q" type="search" placeholder="${esc(N.t.npBuscar)}" autocomplete="off"></div>
     <div class="np-lista" id="np-lista">${npLista()}</div></div>
     <aside class="remision" id="np-rem" aria-live="polite">${npRem()}</aside></div></div>
@@ -1361,6 +1420,7 @@ function cerrarMenu() { lado.classList.remove('abierto'); velo.classList.remove(
 const dlg = $('#dlg');
 function abrirDlg(html, ancho = false) { dlg.innerHTML = html; dlg.classList.toggle('ancho', ancho); if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } }
 function cerrarDlg() { if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } }
+dlg.addEventListener('cancel', e => { const f = $('#np-nc'); if (f && !f.hidden) { e.preventDefault(); npNcCerrar(); } });
 dlg.addEventListener('close', () => { ui.recep = false; ui.np = null; ui.abierto = null; });
 dlg.addEventListener('click', e => { if (e.target === dlg) cerrarDlg(); });
 let tAviso;
@@ -1392,6 +1452,9 @@ document.addEventListener('click', e => {
     case 'npMas': { const p = prod(id), c = ui.np.items[id] || 0; if (c < p.stock) ui.np.items[id] = c + 1; else aviso(`Solo hay ${p.stock} en bodega de ${nomP(p)}.`); npRefrescar(id); break; }
     case 'npMenos': { const c = ui.np.items[id] || 0; ui.np.items[id] = Math.max(0, c - 1); npRefrescar(id); break; }
     case 'npConfirmar': npConfirmar(); break;
+    case 'npNcAbrir': npNcAbrir(); break;
+    case 'npNcCancelar': npNcCerrar(); break;
+    case 'npNcGuardar': npNcGuardar(); break;
     case 'pedEstado': { const p = ped(id); p.estado = v; guardar(); abrirDlg(dlgPedido(id)); render(); aviso(`${p.num} quedó como ${v.toLowerCase()}.`); break; }
     case 'anular': {
       const p = ped(id);
@@ -1429,6 +1492,7 @@ document.addEventListener('input', e => {
   if (t.id === 'prod-q') { ui.prodQ = t.value; $('#prod-lista').innerHTML = prodTabla(); }
   else if (t.id === 'cat-q') { ui.catQ = t.value; catFiltrar(); }
   else if (t.id === 'cat-negocio' || t.id === 'cat-barrio') { S.miLista[t.id === 'cat-negocio' ? 'negocio' : 'barrio'] = t.value; guardar(); catChatLado(); }
+  else if (t.id === 'nc-nombre') { const er = $('#nc-error'); if (er) er.hidden = true; t.removeAttribute('aria-invalid'); }
   else if (t.id === 'np-q') { ui.np.q = t.value; $('#np-lista').innerHTML = npLista(); }
   else if (t.id === 'wa-texto') { const b = $('#wa-burbuja'); if (b) b.innerHTML = waBurbuja(t.value) + `<time>${hora(new Date())}</time>`; $('#wa-link').href = 'https://wa.me/?text=' + encodeURIComponent(t.value); }
 });
@@ -1441,6 +1505,10 @@ document.addEventListener('change', e => {
   else if (t.id === 'cat-cli') ui.catCli = t.value;
 });
 document.addEventListener('keydown', e => {
+  if (e.target && e.target.closest && e.target.closest('#np-nc')) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); npNcCerrar(); return; }
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); npNcGuardar(); return; }
+  }
   if (e.key === 'Escape' && lado.classList.contains('abierto')) cerrarMenu();
   if (!ui.cajon || dlg.open) return;
   if (e.key === 'Escape') { e.preventDefault(); cerrarCajon(true); return; }
