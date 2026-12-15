@@ -228,6 +228,47 @@ dialog::backdrop{background:rgba(36,27,22,.6)}
 .dlg-cuerpo{padding:18px 20px;overflow:auto;flex:1;min-height:0}
 .dlg-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;padding:14px 20px;background:#fff;border-top:1px solid var(--linea)}
 .dlg-pie .total{margin-right:auto}
+/* ===== Factura + acciones del pedido ===== */
+a.btn{text-decoration:none}
+.ped-acc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.ped-nota{font-size:14px;color:var(--suave);margin:8px 0 0}
+.factura{background:#fff;color:#1d1a17;border:1px solid var(--linea);border-radius:12px;padding:20px;font-size:14px;line-height:1.4}
+.fac-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--tinta);padding-bottom:12px}
+.fac-marca{display:flex;align-items:center;gap:10px}
+.fac-marca svg{width:44px;height:44px;flex:none}
+.fac-marca b{display:block;font-family:var(--f-titular);font-stretch:condensed;font-weight:800;font-size:24px;letter-spacing:.04em;line-height:1}
+.fac-marca small{display:block;color:var(--suave);font-size:12px;margin-top:2px}
+.fac-num{text-align:right}
+.fac-num b{display:block;font-family:var(--f-titular);font-stretch:condensed;font-weight:800;font-size:22px;line-height:1.1}
+.fac-num span{display:block;color:var(--suave);font-size:13px}
+.fac-cli{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.fac-cli span{display:block;font-size:12px;color:var(--suave);text-transform:uppercase;letter-spacing:.04em}
+.fac-cli b{overflow-wrap:anywhere}
+.fac-tabla{width:100%;border-collapse:collapse;font-size:14px}
+.fac-tabla th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave);border-bottom:1px solid var(--tinta);padding:6px 4px}
+.fac-tabla td{padding:7px 4px;border-bottom:1px dashed var(--linea);vertical-align:top}
+.fac-tabla .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fac-tabla small{display:block;color:var(--suave);font-size:12px}
+.pu-corto{display:none}
+.fac-total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--tinta);margin-top:8px;padding-top:8px;font-weight:800}
+.fac-total b{font-family:var(--f-titular);font-stretch:condensed;font-size:1.7rem}
+.fac-nota{margin:14px 0 0;font-size:12px;color:var(--suave);text-align:center;border-top:1px dashed var(--linea);padding-top:10px}
+@media (max-width:560px){.factura{padding:14px}.fac-num{text-align:left}.fac-cli{grid-template-columns:1fr 1fr}.fac-tabla .col-pu{display:none}.pu-corto{display:inline}}
+#impresion{display:none}
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff!important}
+  body>*:not(#impresion){display:none!important}
+  #impresion{display:block!important}
+  #impresion .factura{border:0;border-radius:0;padding:0;max-width:190mm;margin:0 auto;font-size:11pt}
+  #impresion.ticket .factura{max-width:72mm;margin:0;font-size:9pt}
+  #impresion.ticket .fac-num{text-align:left}
+  #impresion.ticket .fac-cli{grid-template-columns:1fr;gap:2px}
+  #impresion.ticket .fac-tabla{font-size:9pt}
+  #impresion.ticket .fac-tabla .col-pu{display:none}
+  #impresion.ticket .pu-corto{display:inline}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .total{font-weight:700;color:var(--suave)}
 .total b{display:block;color:var(--tinta);font-family:var(--f-titular);font-stretch:condensed;font-weight:800;font-size:1.9rem;line-height:1;font-variant-numeric:tabular-nums}
 .ficha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
@@ -911,8 +952,8 @@ V.pedidos = () => {
   <div class="cab"><div><h1 class="h1">Pedidos</h1><p>Toca un pedido para ver el detalle, despacharlo o mandarlo por WhatsApp.</p></div>
     <div class="acciones"><button class="btn btn-p" data-a="nuevoPed">${ic('mas')}Nuevo pedido</button></div></div>
   <div class="chips" role="group" aria-label="Filtrar por estado">${est.map(e => `<button class="chip" data-a="pedFiltro" data-v="${e}" aria-pressed="${ui.pedFiltro === e}">${e}<span>${cuenta(e)}</span></button>`).join('')}</div>
-  ${lista.length ? `<div class="t"><table><thead><tr><th>Pedido</th><th>Cliente</th><th class="num">Productos</th><th class="num">Total</th><th>Estado</th></tr></thead><tbody>
-    ${lista.map(p => `<tr data-a="verPed" data-id="${p.id}">${td('Pedido', `<button class="lnk" data-a="verPed" data-id="${p.id}">${p.num}</button><small>${fecha(p.fecha)}</small>`, 'tt')}${td('Cliente', esc(cli(p.cli).nombre), 'ancho')}${td('Productos', p.lineas.length, 'num')}${td('Total', `<b>${plata(totalP(p))}</b>`, 'num')}${td('Estado', pill(p.estado))}</tr>`).join('')}
+  ${lista.length ? `<div class="t"><table><thead><tr><th>Pedido</th><th>Cliente</th><th class="num">Productos</th><th class="num">Total</th><th>Estado</th><th><span class="oculto">Factura</span></th></tr></thead><tbody>
+    ${lista.map(p => `<tr data-a="verPed" data-id="${p.id}">${td('Pedido', `<button class="lnk" data-a="verPed" data-id="${p.id}">${p.num}</button><small>${fecha(p.fecha)}</small>`, 'tt')}${td('Cliente', esc(cli(p.cli).nombre), 'ancho')}${td('Productos', p.lineas.length, 'num')}${td('Total', `<b>${plata(totalP(p))}</b>`, 'num')}${td('Estado', pill(p.estado))}${td('', p.estado === 'Anulado' ? '' : `<button class="btn btn-b" style="min-height:36px;padding:4px 12px;font-size:14px" data-a="facVer" data-id="${p.id}" aria-label="Ver factura de ${p.num}">Factura</button>`, 'der')}</tr>`).join('')}
   </tbody></table></div>${S.pedidos.length > 40 && ui.pedFiltro === 'Todos' ? '<p class="suave" style="font-size:14px">Se muestran los 40 más recientes.</p>' : ''}` : '<div class="panel vacio">No hay pedidos con este estado.</div>'}`;
 };
 
@@ -922,6 +963,12 @@ function lineasPedido(p) {
   </tbody></table></div>`;
 }
 
+/* Pendiente: factura + editar. Despachado/Entregado: solo factura (ya salió de la bodega). Anulado: nada. */
+function accPedido(p) {
+  if (p.estado === 'Anulado') return '';
+  const ed = p.estado === 'Pendiente';
+  return `<div class="ped-acc"><button class="btn btn-b" data-a="facVer" data-id="${p.id}">${ic('pedidos')}Ver factura</button>${ed ? `<button class="btn btn-b" data-a="pedEditar" data-id="${p.id}">Editar pedido</button>` : ''}</div>${ed ? '' : `<p class="ped-nota">Solo se editan pedidos pendientes: este ya ${p.estado === 'Despachado' ? 'salió a reparto' : 'se entregó'}.</p>`}`;
+}
 function dlgPedido(id) {
   const p = ped(id), c = cli(p.cli), t = totalP(p), g = t - costoP(p);
   let botones = '';
@@ -935,8 +982,75 @@ function dlgPedido(id) {
     ${p.estado === 'Anulado' ? '<div class="aviso">' + ic('alerta') + '<span>Este pedido se anuló y sus productos volvieron a la bodega.</span></div>' : ''}
     ${lineasPedido(p)}
     <p class="suave" style="font-size:14px;margin:12px 0 0">Ganancia de este pedido: <b style="color:var(--exito)">${plata(g)}</b> (${Math.round(g / t * 100)} %)</p>
+    ${accPedido(p)}
   </div>
   <footer class="dlg-pie"><div class="total">Total<b>${plata(t)}</b></div>${botones}</footer></div>`;
+}
+
+/* ---------- Factura (vista limpia, imprimir y WhatsApp) ---------- */
+const fechaLarga = iso => { const d = new Date(iso); return d.getDate() + ' de ' + MESES_L[d.getMonth()] + ' de ' + d.getFullYear() + ', ' + hora(d); };
+/* Teléfono colombiano → 57XXXXXXXXXX para wa.me. Sin teléfono válido devuelve '' (wa.me/?text=). */
+function telWa(tel) {
+  const d = String(tel || '').replace(/\D/g, '');
+  if (d.length === 10 && d[0] === '3') return '57' + d;
+  if (d.length === 12 && d.startsWith('573')) return d;
+  return '';
+}
+function facturaHTML(p) {
+  const c = cli(p.cli);
+  return `<article class="factura" aria-label="Factura del pedido ${p.num}">
+  <header class="fac-cab"><div class="fac-marca">${N.logo}<span><b>${esc(N.marca)}</b><small>${esc(N.marcaSub)}</small></span></div>
+    <div class="fac-num"><span>Factura de venta</span><b>${p.num}</b><span>${fechaLarga(p.fecha)}</span></div></header>
+  <div class="fac-cli"><div><span>Cliente</span><b>${esc(c.nombre)}</b></div><div><span>Teléfono</span><b>${esc(c.tel || '—')}</b></div><div><span>Barrio</span><b>${esc(c.barrio || '—')}</b></div></div>
+  <table class="fac-tabla"><thead><tr><th class="n">Cant.</th><th>Descripción</th><th class="n col-pu">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>
+  ${p.lineas.map(l => { const pr = prod(l.pid); return `<tr><td class="n">${ent(l.cant)}</td><td>${esc(nomP(pr))}<small>${esc(pr.pres)}<span class="pu-corto"> · ${plata(l.precio)} c/u</span></small></td><td class="n col-pu">${plata(l.precio)}</td><td class="n"><b>${plata(l.cant * l.precio)}</b></td></tr>`; }).join('')}
+  </tbody></table>
+  <div class="fac-total"><span>Total</span><b>${plata(totalP(p))}</b></div>
+  <p class="fac-nota">Documento de demostración · no es una factura electrónica válida.</p></article>`;
+}
+function facturaTexto(p) {
+  const c = cli(p.cli);
+  const ls = p.lineas.map(l => { const pr = prod(l.pid); return `• ${ent(l.cant)} x ${nomP(pr)} (${pr.pres})\n   ${plata(l.precio)} c/u = *${plata(l.cant * l.precio)}*`; }).join('\n');
+  return `*${N.marca}* · ${N.marcaSub}\n*Factura ${p.num}*\n${fechaLarga(p.fecha)}\n\nCliente: ${c.nombre}\nTeléfono: ${c.tel || '—'}\nBarrio: ${c.barrio || '—'}\n\n${ls}\n\n*TOTAL: ${plata(totalP(p))}*\n\n_Documento de demostración_`;
+}
+const facturaWa = p => 'https://wa.me/' + telWa(cli(p.cli).tel) + '?text=' + encodeURIComponent(facturaTexto(p));
+function dlgFactura(id) {
+  const p = ped(id), t = telWa(cli(p.cli).tel);
+  return `<div class="dlg">
+  <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Factura ${p.num}</h2><p>${t ? 'WhatsApp se abre en el chat del cliente.' : 'El cliente no tiene teléfono: en WhatsApp eliges el chat.'}</p></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
+  <div class="dlg-cuerpo">${facturaHTML(p)}</div>
+  <footer class="dlg-pie"><button class="btn btn-b" data-a="verPed" data-id="${p.id}">Volver al pedido</button><button class="btn btn-b" data-a="facImprimir" data-v="ticket" data-id="${p.id}" title="Impresora de tirilla de 80 mm">Ticket</button><button class="btn btn-b" data-a="facImprimir" data-id="${p.id}">Imprimir</button><a class="btn btn-wa" id="fac-wa" href="${esc(facturaWa(p))}" target="_blank" rel="noopener">${ic('whatsapp')}Enviar por WhatsApp</a></footer></div>`;
+}
+/* Copia la factura a #impresion: el @media print oculta todo lo demás. ticket = tirilla 80 mm. */
+function imprimirFactura(id, ticket) {
+  let z = $('#impresion');
+  if (!z) { z = document.createElement('div'); z.id = 'impresion'; document.body.appendChild(z); }
+  z.className = ticket ? 'ticket' : '';
+  z.innerHTML = facturaHTML(ped(id));
+  window.print();
+}
+
+/* ---------- Editar pedido (solo Pendiente) ---------- */
+function abrirEditar(id) {
+  const p = ped(id); if (!p) return;
+  if (p.estado !== 'Pendiente') { aviso('Solo se pueden editar pedidos pendientes.'); return; }
+  const items = {}, orig = {};
+  p.lineas.forEach(l => { items[l.pid] = (items[l.pid] || 0) + l.cant; orig[l.pid] = items[l.pid]; });
+  ui.np = { cli: String(p.cli), items, q: '', edit: id, orig };
+  abrirDlg(dlgNuevo(), true); npRefrescar();
+}
+/* Devuelve a la bodega lo que tenía el pedido y descuenta lo nuevo. Conserva el precio de las líneas que ya estaban. */
+function editarPedido(id, cliId, it) {
+  const p = ped(id);
+  if (!p || p.estado !== 'Pendiente') { aviso('Solo se pueden editar pedidos pendientes.'); return; }
+  const antes = totalP(p), viejas = {};
+  p.lineas.forEach(l => { prod(l.pid).stock += l.cant; viejas[l.pid] = l; });
+  p.lineas = it.map(([pid, c]) => { const pr = prod(pid), v = viejas[pr.id]; pr.stock -= c; return { pid: pr.id, cant: c, precio: v ? v.precio : pr.precio, costo: v ? v.costo : pr.costo }; });
+  p.cli = +cliId; guardar();
+  ui.np = null; ui.abierto = id;
+  abrirDlg(dlgPedido(id)); render();
+  const ahora = totalP(p);
+  aviso(`Pedido actualizado: ${p.num}, total ${plata(ahora)}${ahora !== antes ? ` (antes ${plata(antes)})` : ''}.`);
 }
 
 /* ---------- Nuevo pedido ---------- */
@@ -947,10 +1061,11 @@ function npLista() {
   return lista.map(p => {
     const c = ui.np.items[p.id] || 0, nv = nivel(p);
     return `<div class="np-fila"><div class="crece"><b>${esc(p.nombre)}</b> <span class="medida">${esc(p.medida)}</span>
-      <div class="np-meta"><span class="pres">${esc(p.pres)}</span><span class="etiqueta">${plata(p.precio)}</span><span class="quedan ${nv === 'ok' ? '' : nv}">${p.stock ? 'Quedan ' + ent(p.stock) : 'Agotado'}</span></div></div>
-      <div class="paso"><button type="button" data-a="npMenos" data-id="${p.id}" aria-label="Quitar uno de ${esc(nomP(p))}" ${c ? '' : 'disabled'}>−</button><output id="q-${p.id}" aria-live="polite">${c}</output><button type="button" data-a="npMas" data-id="${p.id}" aria-label="Sumar uno de ${esc(nomP(p))}" ${c >= p.stock ? 'disabled' : ''}>+</button></div></div>`;
+      <div class="np-meta"><span class="pres">${esc(p.pres)}</span><span class="etiqueta">${plata(p.precio)}</span><span class="quedan ${nv === 'ok' ? '' : nv}">${disp(p) ? 'Quedan ' + ent(disp(p)) : 'Agotado'}</span></div></div>
+      <div class="paso"><button type="button" data-a="npMenos" data-id="${p.id}" aria-label="Quitar uno de ${esc(nomP(p))}" ${c ? '' : 'disabled'}>−</button><output id="q-${p.id}" aria-live="polite">${c}</output><button type="button" data-a="npMas" data-id="${p.id}" aria-label="Sumar uno de ${esc(nomP(p))}" ${c >= disp(p) ? 'disabled' : ''}>+</button></div></div>`;
   }).join('');
 }
+const disp = p => p.stock + (ui.np && ui.np.orig ? ui.np.orig[p.id] || 0 : 0);
 const npTotal = () => Object.entries(ui.np.items).reduce((s, [id, c]) => s + c * prod(id).precio, 0);
 function npRem() {
   const it = Object.entries(ui.np.items).filter(([, c]) => c > 0);
@@ -962,7 +1077,7 @@ function npRem() {
 function npRefrescar(pid) {
   if (pid) {
     const p = prod(pid), c = ui.np.items[pid] || 0, o = $('#q-' + pid);
-    if (o) { o.textContent = c; o.previousElementSibling.disabled = !c; o.nextElementSibling.disabled = c >= p.stock; }
+    if (o) { o.textContent = c; o.previousElementSibling.disabled = !c; o.nextElementSibling.disabled = c >= disp(p); }
   }
   $('#np-rem').innerHTML = npRem();
   $('#np-total').textContent = plata(npTotal());
@@ -1005,13 +1120,13 @@ function npNcGuardar() {
 }
 function dlgNuevo() {
   return `<div class="dlg">
-  <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Nuevo pedido</h2><p>Elige el cliente y suma productos. El total se calcula solo y al confirmar se descuenta de la bodega.</p></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
+  <header class="dlg-cab"><div>${ui.np.edit ? `<h2 class="h2" id="dlg-titulo">Editar pedido ${ped(ui.np.edit).num}</h2><p>Cambia el cliente, suma o quita productos. Al guardar se actualiza este mismo pedido y la bodega.</p>` : '<h2 class="h2" id="dlg-titulo">Nuevo pedido</h2><p>Elige el cliente y suma productos. El total se calcula solo y al confirmar se descuenta de la bodega.</p>'}</div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
   <div class="dlg-cuerpo"><div class="np-grid"><div>
     <div class="grupo"><label class="lbl" for="np-cli">Cliente</label><div class="np-cli-fila"><select class="campo" id="np-cli">${npOpcionesCli()}</select><button type="button" class="btn btn-b" id="np-nc-abrir" data-a="npNcAbrir" aria-expanded="false" aria-controls="np-nc">${ic('mas')}Nuevo cliente</button></div><div class="np-nuevo-cli" id="np-nc" role="group" aria-labelledby="nc-titulo" hidden></div></div>
     <label class="lbl" for="np-q">Buscar producto</label><div class="buscador" style="max-width:none">${ic('buscar')}<input class="campo" id="np-q" type="search" placeholder="${esc(N.t.npBuscar)}" autocomplete="off"></div>
     <div class="np-lista" id="np-lista">${npLista()}</div></div>
     <aside class="remision" id="np-rem" aria-live="polite">${npRem()}</aside></div></div>
-  <footer class="dlg-pie"><div class="total">Total del pedido<b id="np-total">${plata(npTotal())}</b></div><button class="btn btn-b" data-a="cerrar">Cancelar</button><button class="btn btn-p" id="np-ok" data-a="npConfirmar" disabled>${ic('check')}Confirmar pedido</button></footer></div>`;
+  <footer class="dlg-pie"><div class="total">Total del pedido<b id="np-total">${plata(npTotal())}</b></div><button class="btn btn-b" data-a="cerrar">Cancelar</button><button class="btn btn-p" id="np-ok" data-a="npConfirmar" disabled>${ic('check')}${ui.np.edit ? 'Guardar cambios' : 'Confirmar pedido'}</button></footer></div>`;
 }
 /* Crea un pedido Pendiente y descuenta de la bodega. it = [[idProducto, cantidad], ...]. Lo usan «Nuevo pedido» y el catálogo. */
 function crearPedido(cliId, it) {
@@ -1027,10 +1142,12 @@ function crearPedido(cliId, it) {
 function npConfirmar() {
   const it = Object.entries(ui.np.items).filter(([, c]) => c > 0);
   if (!ui.np.cli || !it.length) return;
+  if (ui.np.edit) { editarPedido(ui.np.edit, ui.np.cli, it); return; }
   const { p, salida } = crearPedido(ui.np.cli, it);
-  cerrarDlg();
+  ui.np = null;
   ui.pedFiltro = 'Todos';
   ir('pedidos');
+  ui.abierto = p.id; abrirDlg(dlgPedido(p.id));
   aviso(`Pedido ${p.num} creado por ${plata(totalP(p))}. ${salida}.`);
 }
 
@@ -1449,12 +1566,15 @@ document.addEventListener('click', e => {
     case 'invFiltro': ui.invFiltro = v; render(); break;
     case 'repVista': ui.repVista = v; render(); break;
     case 'repDias': ui.repDias = +v; render(); break;
-    case 'npMas': { const p = prod(id), c = ui.np.items[id] || 0; if (c < p.stock) ui.np.items[id] = c + 1; else aviso(`Solo hay ${p.stock} en bodega de ${nomP(p)}.`); npRefrescar(id); break; }
+    case 'npMas': { const p = prod(id), c = ui.np.items[id] || 0; if (c < disp(p)) ui.np.items[id] = c + 1; else aviso(`Solo hay ${disp(p)} en bodega de ${nomP(p)}.`); npRefrescar(id); break; }
     case 'npMenos': { const c = ui.np.items[id] || 0; ui.np.items[id] = Math.max(0, c - 1); npRefrescar(id); break; }
     case 'npConfirmar': npConfirmar(); break;
     case 'npNcAbrir': npNcAbrir(); break;
     case 'npNcCancelar': npNcCerrar(); break;
     case 'npNcGuardar': npNcGuardar(); break;
+    case 'facVer': ui.abierto = id; abrirDlg(dlgFactura(id)); break;
+    case 'facImprimir': imprimirFactura(id, v === 'ticket'); break;
+    case 'pedEditar': abrirEditar(id); break;
     case 'pedEstado': { const p = ped(id); p.estado = v; guardar(); abrirDlg(dlgPedido(id)); render(); aviso(`${p.num} quedó como ${v.toLowerCase()}.`); break; }
     case 'anular': {
       const p = ped(id);
