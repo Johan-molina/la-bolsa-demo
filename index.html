@@ -310,6 +310,18 @@ a.btn{text-decoration:none}
 .np-nc-campos .ancho{grid-column:1/-1}
 .np-nc-acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
 .np-nc-error{margin:8px 0 0;color:var(--error);font-size:14px;font-weight:700}
+/* ===== Metodo de pago + Nueva compra ===== */
+.pago{border:0;margin:14px 0 0;padding:0;min-width:0}
+.pago legend{padding:0}
+.pago-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pago-chips .chip{white-space:normal;text-align:left;line-height:1.2;padding:8px 14px}
+.pago-tag{display:block;margin-top:2px;font-size:12px;font-weight:700;color:var(--suave)}
+.fac-pago{margin:8px 0 0;text-align:right;font-size:14px}
+.nco-fila .nco-in{display:flex;gap:8px;flex:none}
+.nco-fila .nco-in label{display:block;font-size:12px;font-weight:700;color:var(--suave);margin:0 0 2px}
+.nco-fila .nco-in .campo{width:96px;min-height:44px;text-align:right}
+.nco-fila .nco-in .costo .campo{width:124px}
+@media (max-width:640px){.nco-fila{flex-wrap:wrap}.nco-fila .nco-in{width:100%}.nco-fila .nco-in>div{flex:1}.nco-fila .nco-in .campo,.nco-fila .nco-in .costo .campo{width:100%}}
 @media (max-width:480px){.np-nc-campos{grid-template-columns:minmax(0,1fr)}.np-cli-fila{flex-wrap:wrap}.np-cli-fila .btn{width:100%;justify-content:center}.np-nc-acc .btn{flex:1;justify-content:center}}
 .remision{position:relative;background:var(--kraft-100);border-radius:0 0 var(--r-tarjeta) var(--r-tarjeta);margin-top:10px;padding:16px;position:sticky;top:0}
 .remision::before{content:'';position:absolute;left:0;right:0;top:-9px;height:10px;background:radial-gradient(circle at 7px 0,transparent 5.5px,var(--kraft-100) 6px) 0 0/14px 10px repeat-x}
@@ -780,6 +792,13 @@ const ic = (n, extra = '') => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="
 /* ---------- Datos de ejemplo (100 % ficticios) ---------- */
 function azar(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+/* Metodos de pago (pedidos y compras). Lo guardado antes de este cambio no trae pago: se lee como «Efectivo». */
+const PAGOS = ['Efectivo', 'Transferencia / Nequi / Daviplata', 'Tarjeta', 'Crédito (fiado)'];
+const PAGOS_COM = ['Efectivo', 'Transferencia / Nequi / Daviplata', 'Tarjeta', 'Crédito con proveedor'];
+const PAGOS_SEM = [PAGOS[0], PAGOS[1], PAGOS[0], PAGOS[2], PAGOS[1], PAGOS[3]];
+const pagoDe = x => (x && x.pago) || 'Efectivo';
+const PAGO_CORTO = { 'Transferencia / Nequi / Daviplata': 'Transferencia', 'Crédito (fiado)': 'Fiado', 'Crédito con proveedor': 'Crédito proveedor' };
+const pagoCorto = x => PAGO_CORTO[pagoDe(x)] || pagoDe(x);
 function semilla() {
   const r = azar(2026);
   const P = N.productos;
@@ -803,13 +822,13 @@ function semilla() {
         lineas.push({ pid: p.id, cant: 1 + Math.floor(r() * N.maxCant), precio: p.precio, costo: p.costo });
       }
       const estado = d >= 2 ? 'Entregado' : d === 1 ? (k === 0 ? 'Pendiente' : 'Despachado') : 'Pendiente';
-      pedidos.push({ id: 'p' + n, num: 'PED-' + String(n).padStart(4, '0'), cli: 1 + Math.floor(r() * clientes.length), fecha: f.toISOString(), estado, lineas });
+      pedidos.push({ id: 'p' + n, num: 'PED-' + String(n).padStart(4, '0'), cli: 1 + Math.floor(r() * clientes.length), fecha: f.toISOString(), estado, lineas, pago: PAGOS_SEM[n % PAGOS_SEM.length] });
       n++;
     }
   }
   const dAt = (d, h = 10) => { const f = new Date(); f.setDate(f.getDate() - d); f.setHours(h, 0, 0, 0); return f.toISOString(); };
   const lc = (pid, cant, rec) => ({ pid, cant, rec, costo: productos[pid - 1].costo });
-  const compras = N.compras.map(([id, num, prov, f, e, estado, ls]) => ({ id, num, prov, fecha: dAt(f), esperada: dAt(e), estado, lineas: ls.map(l => lc(...l)) }));
+  const compras = N.compras.map(([id, num, prov, f, e, estado, ls], i) => ({ id, num, prov, fecha: dAt(f), esperada: dAt(e), estado, pago: PAGOS_COM[i % PAGOS_COM.length], lineas: ls.map(l => lc(...l)) }));
   return { v: 1, dia: ini(ahora).getTime(), productos, clientes, proveedores, pedidos, compras, sig: { ped: n, com: 25 }, miLista: { items: [], negocio: '', barrio: '' } };
 }
 /* Mueve todas las fechas los días que pasaron desde la última vez, para que «hoy» nunca quede vacío. */
@@ -829,10 +848,13 @@ let S;
 try { const s = JSON.parse(localStorage.getItem(CLAVE)); S = s && s.v === 1 ? s : semilla(); } catch (e) { S = semilla(); }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) {} };
 alDia();
+/* Estados guardados antes del metodo de pago: todo queda como «Efectivo». */
+S.pedidos.forEach(p => { if (!p.pago) p.pago = 'Efectivo'; });
+S.compras.forEach(c => { if (!c.pago) c.pago = 'Efectivo'; });
 /* Estados guardados antes del catálogo no traen «Mi lista»: se crea vacía. */
 if (!S.miLista || !Array.isArray(S.miLista.items)) S.miLista = { items: [], negocio: '', barrio: '' };
 S.miLista.items = S.miLista.items.filter(it => it && S.productos.some(p => p.id === +it.pid));
-const ui = { catQ: '', catCat: 'Todo', cajon: false, catCli: '', pedFiltro: 'Todos', prodQ: '', prodCat: 'Todas', invFiltro: 'Todos', repVista: 'ganancia', repDias: 30, waCli: null, waPed: null, waTpl: 'confirmar', np: null, recep: false, abierto: null };
+const ui = { catQ: '', catCat: 'Todo', cajon: false, catCli: '', pedFiltro: 'Todos', prodQ: '', prodCat: 'Todas', invFiltro: 'Todos', repVista: 'ganancia', repDias: 30, waCli: null, waPed: null, waTpl: 'confirmar', np: null, nco: null, recep: false, abierto: null };
 
 /* ---------- Consultas ---------- */
 const prod = id => S.productos.find(p => p.id === +id);
@@ -953,7 +975,7 @@ V.pedidos = () => {
     <div class="acciones"><button class="btn btn-p" data-a="nuevoPed">${ic('mas')}Nuevo pedido</button></div></div>
   <div class="chips" role="group" aria-label="Filtrar por estado">${est.map(e => `<button class="chip" data-a="pedFiltro" data-v="${e}" aria-pressed="${ui.pedFiltro === e}">${e}<span>${cuenta(e)}</span></button>`).join('')}</div>
   ${lista.length ? `<div class="t"><table><thead><tr><th>Pedido</th><th>Cliente</th><th class="num">Productos</th><th class="num">Total</th><th>Estado</th><th><span class="oculto">Factura</span></th></tr></thead><tbody>
-    ${lista.map(p => `<tr data-a="verPed" data-id="${p.id}">${td('Pedido', `<button class="lnk" data-a="verPed" data-id="${p.id}">${p.num}</button><small>${fecha(p.fecha)}</small>`, 'tt')}${td('Cliente', esc(cli(p.cli).nombre), 'ancho')}${td('Productos', p.lineas.length, 'num')}${td('Total', `<b>${plata(totalP(p))}</b>`, 'num')}${td('Estado', pill(p.estado))}${td('', p.estado === 'Anulado' ? '' : `<button class="btn btn-b" style="min-height:36px;padding:4px 12px;font-size:14px" data-a="facVer" data-id="${p.id}" aria-label="Ver factura de ${p.num}">Factura</button>`, 'der')}</tr>`).join('')}
+    ${lista.map(p => `<tr data-a="verPed" data-id="${p.id}">${td('Pedido', `<button class="lnk" data-a="verPed" data-id="${p.id}">${p.num}</button><small>${fecha(p.fecha)}</small>`, 'tt')}${td('Cliente', `${esc(cli(p.cli).nombre)}<small class="pago-tag">${esc(pagoCorto(p))}</small>`, 'ancho')}${td('Productos', p.lineas.length, 'num')}${td('Total', `<b>${plata(totalP(p))}</b>`, 'num')}${td('Estado', pill(p.estado))}${td('', p.estado === 'Anulado' ? '' : `<button class="btn btn-b" style="min-height:36px;padding:4px 12px;font-size:14px" data-a="facVer" data-id="${p.id}" aria-label="Ver factura de ${p.num}">Factura</button>`, 'der')}</tr>`).join('')}
   </tbody></table></div>${S.pedidos.length > 40 && ui.pedFiltro === 'Todos' ? '<p class="suave" style="font-size:14px">Se muestran los 40 más recientes.</p>' : ''}` : '<div class="panel vacio">No hay pedidos con este estado.</div>'}`;
 };
 
@@ -978,7 +1000,7 @@ function dlgPedido(id) {
   return `<div class="dlg">
   <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Pedido ${p.num} ${pill(p.estado)}</h2><p>${esc(c.nombre)}</p></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
   <div class="dlg-cuerpo">
-    <div class="ficha"><div><span>Cliente</span><b>${esc(c.nombre)}</b></div><div><span>Fecha</span><b>${fecha(p.fecha)}</b></div><div><span>Barrio</span><b>${esc(c.barrio)}</b></div></div>
+    <div class="ficha"><div><span>Cliente</span><b>${esc(c.nombre)}</b></div><div><span>Fecha</span><b>${fecha(p.fecha)}</b></div><div><span>Barrio</span><b>${esc(c.barrio)}</b></div><div><span>Pago</span><b>${esc(pagoDe(p))}</b></div></div>
     ${p.estado === 'Anulado' ? '<div class="aviso">' + ic('alerta') + '<span>Este pedido se anuló y sus productos volvieron a la bodega.</span></div>' : ''}
     ${lineasPedido(p)}
     <p class="suave" style="font-size:14px;margin:12px 0 0">Ganancia de este pedido: <b style="color:var(--exito)">${plata(g)}</b> (${Math.round(g / t * 100)} %)</p>
@@ -1006,12 +1028,13 @@ function facturaHTML(p) {
   ${p.lineas.map(l => { const pr = prod(l.pid); return `<tr><td class="n">${ent(l.cant)}</td><td>${esc(nomP(pr))}<small>${esc(pr.pres)}<span class="pu-corto"> · ${plata(l.precio)} c/u</span></small></td><td class="n col-pu">${plata(l.precio)}</td><td class="n"><b>${plata(l.cant * l.precio)}</b></td></tr>`; }).join('')}
   </tbody></table>
   <div class="fac-total"><span>Total</span><b>${plata(totalP(p))}</b></div>
+  <p class="fac-pago">Forma de pago: <b>${esc(pagoDe(p))}</b></p>
   <p class="fac-nota">Documento de demostración · no es una factura electrónica válida.</p></article>`;
 }
 function facturaTexto(p) {
   const c = cli(p.cli);
   const ls = p.lineas.map(l => { const pr = prod(l.pid); return `• ${ent(l.cant)} x ${nomP(pr)} (${pr.pres})\n   ${plata(l.precio)} c/u = *${plata(l.cant * l.precio)}*`; }).join('\n');
-  return `*${N.marca}* · ${N.marcaSub}\n*Factura ${p.num}*\n${fechaLarga(p.fecha)}\n\nCliente: ${c.nombre}\nTeléfono: ${c.tel || '—'}\nBarrio: ${c.barrio || '—'}\n\n${ls}\n\n*TOTAL: ${plata(totalP(p))}*\n\n_Documento de demostración_`;
+  return `*${N.marca}* · ${N.marcaSub}\n*Factura ${p.num}*\n${fechaLarga(p.fecha)}\n\nCliente: ${c.nombre}\nTeléfono: ${c.tel || '—'}\nBarrio: ${c.barrio || '—'}\n\n${ls}\n\n*TOTAL: ${plata(totalP(p))}*\nForma de pago: ${pagoDe(p)}\n\n_Documento de demostración_`;
 }
 const facturaWa = p => 'https://wa.me/' + telWa(cli(p.cli).tel) + '?text=' + encodeURIComponent(facturaTexto(p));
 function dlgFactura(id) {
@@ -1036,17 +1059,17 @@ function abrirEditar(id) {
   if (p.estado !== 'Pendiente') { aviso('Solo se pueden editar pedidos pendientes.'); return; }
   const items = {}, orig = {};
   p.lineas.forEach(l => { items[l.pid] = (items[l.pid] || 0) + l.cant; orig[l.pid] = items[l.pid]; });
-  ui.np = { cli: String(p.cli), items, q: '', edit: id, orig };
+  ui.np = { cli: String(p.cli), items, q: '', edit: id, orig, pago: pagoDe(p) };
   abrirDlg(dlgNuevo(), true); npRefrescar();
 }
 /* Devuelve a la bodega lo que tenía el pedido y descuenta lo nuevo. Conserva el precio de las líneas que ya estaban. */
-function editarPedido(id, cliId, it) {
+function editarPedido(id, cliId, it, pago) {
   const p = ped(id);
   if (!p || p.estado !== 'Pendiente') { aviso('Solo se pueden editar pedidos pendientes.'); return; }
   const antes = totalP(p), viejas = {};
   p.lineas.forEach(l => { prod(l.pid).stock += l.cant; viejas[l.pid] = l; });
   p.lineas = it.map(([pid, c]) => { const pr = prod(pid), v = viejas[pr.id]; pr.stock -= c; return { pid: pr.id, cant: c, precio: v ? v.precio : pr.precio, costo: v ? v.costo : pr.costo }; });
-  p.cli = +cliId; guardar();
+  p.cli = +cliId; if (pago) p.pago = pago; guardar();
   ui.np = null; ui.abierto = id;
   abrirDlg(dlgPedido(id)); render();
   const ahora = totalP(p);
@@ -1072,7 +1095,8 @@ function npRem() {
   const c = ui.np.cli ? cli(ui.np.cli) : null;
   return `<h3>Remisión</h3><div class="suave" style="font-size:14px">${c ? esc(c.nombre) + ', ' + esc(c.barrio) : 'Falta elegir el cliente'}</div>
     ${it.length ? `<ul>${it.map(([id, n]) => { const p = prod(id); return `<li><span><b>${n}</b> ${esc(p.pres)} · ${esc(nomP(p))}</span><b class="num">${plata(n * p.precio)}</b></li>`; }).join('')}</ul>` : '<p class="suave" style="font-size:14px;margin:12px 0 0">Todavía no hay productos. Súmalos con el botón +.</p>'}
-    <div class="t-rem"><span>Total</span><b>${plata(npTotal())}</b></div>`;
+    <div class="t-rem"><span>Total</span><b>${plata(npTotal())}</b></div>
+    <p class="suave" style="font-size:14px;margin:8px 0 0">Pago: <b>${esc(ui.np.pago || 'Efectivo')}</b></p>`;
 }
 function npRefrescar(pid) {
   if (pid) {
@@ -1118,20 +1142,27 @@ function npNcGuardar() {
   npNcCerrar(false); sel.focus(); npRefrescar();
   aviso(r.nuevo ? `Cliente creado: ${r.c.nombre}.` : `«${r.c.nombre}» ya existía: quedó seleccionado.`);
 }
+/* Selector de pago tipo chip (siempre hay uno elegido: es obligatorio). g = 'np' (pedido) o 'nco' (compra). */
+function chipsPago(g, lista, sel) {
+  sel = sel || lista[0];
+  return `<fieldset class="pago"><legend class="lbl">Método de pago</legend><div class="pago-chips" id="${g}-pago">${lista.map(m => `<button type="button" class="chip" data-a="pagoSel" data-g="${g}" data-v="${esc(m)}" aria-pressed="${m === sel}">${esc(m)}</button>`).join('')}</div></fieldset>`;
+}
 function dlgNuevo() {
   return `<div class="dlg">
   <header class="dlg-cab"><div>${ui.np.edit ? `<h2 class="h2" id="dlg-titulo">Editar pedido ${ped(ui.np.edit).num}</h2><p>Cambia el cliente, suma o quita productos. Al guardar se actualiza este mismo pedido y la bodega.</p>` : '<h2 class="h2" id="dlg-titulo">Nuevo pedido</h2><p>Elige el cliente y suma productos. El total se calcula solo y al confirmar se descuenta de la bodega.</p>'}</div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
   <div class="dlg-cuerpo"><div class="np-grid"><div>
     <div class="grupo"><label class="lbl" for="np-cli">Cliente</label><div class="np-cli-fila"><select class="campo" id="np-cli">${npOpcionesCli()}</select><button type="button" class="btn btn-b" id="np-nc-abrir" data-a="npNcAbrir" aria-expanded="false" aria-controls="np-nc">${ic('mas')}Nuevo cliente</button></div><div class="np-nuevo-cli" id="np-nc" role="group" aria-labelledby="nc-titulo" hidden></div></div>
+    ${chipsPago('np', PAGOS, ui.np.pago)}
+    <div style="height:14px"></div>
     <label class="lbl" for="np-q">Buscar producto</label><div class="buscador" style="max-width:none">${ic('buscar')}<input class="campo" id="np-q" type="search" placeholder="${esc(N.t.npBuscar)}" autocomplete="off"></div>
     <div class="np-lista" id="np-lista">${npLista()}</div></div>
     <aside class="remision" id="np-rem" aria-live="polite">${npRem()}</aside></div></div>
   <footer class="dlg-pie"><div class="total">Total del pedido<b id="np-total">${plata(npTotal())}</b></div><button class="btn btn-b" data-a="cerrar">Cancelar</button><button class="btn btn-p" id="np-ok" data-a="npConfirmar" disabled>${ic('check')}${ui.np.edit ? 'Guardar cambios' : 'Confirmar pedido'}</button></footer></div>`;
 }
 /* Crea un pedido Pendiente y descuenta de la bodega. it = [[idProducto, cantidad], ...]. Lo usan «Nuevo pedido» y el catálogo. */
-function crearPedido(cliId, it) {
+function crearPedido(cliId, it, pago) {
   const n = S.sig.ped++;
-  const p = { id: 'p' + n, num: 'PED-' + String(n).padStart(4, '0'), cli: +cliId, fecha: new Date().toISOString(), estado: 'Pendiente',
+  const p = { id: 'p' + n, num: 'PED-' + String(n).padStart(4, '0'), cli: +cliId, fecha: new Date().toISOString(), estado: 'Pendiente', pago: pago || 'Efectivo',
     lineas: it.map(([id, c]) => { const pr = prod(id); pr.stock -= c; return { pid: pr.id, cant: c, precio: pr.precio, costo: pr.costo }; }) };
   S.pedidos.push(p); guardar();
   const paq = it.reduce((s, [, c]) => s + c, 0);
@@ -1142,8 +1173,8 @@ function crearPedido(cliId, it) {
 function npConfirmar() {
   const it = Object.entries(ui.np.items).filter(([, c]) => c > 0);
   if (!ui.np.cli || !it.length) return;
-  if (ui.np.edit) { editarPedido(ui.np.edit, ui.np.cli, it); return; }
-  const { p, salida } = crearPedido(ui.np.cli, it);
+  if (ui.np.edit) { editarPedido(ui.np.edit, ui.np.cli, it, ui.np.pago); return; }
+  const { p, salida } = crearPedido(ui.np.cli, it, ui.np.pago);
   ui.np = null;
   ui.pedFiltro = 'Todos';
   ir('pedidos');
@@ -1402,7 +1433,7 @@ function queComprar() {
     const porPedir = g.items.filter(i => i.sug > 0);
     const valor = porPedir.reduce((s, i) => s + i.sug * i.p.costo, 0);
     return `<div class="prov-bloque"><div class="prov-cab"><div><b>${esc(g.pv.nombre)}</b><small>Entrega en ${g.pv.dias} días${porPedir.length ? `, compra sugerida ${plata(valor)}` : ''}</small></div>
-      ${porPedir.length ? `<button class="btn btn-p" data-a="crearCompra" data-id="${g.pv.id}">${ic('mas')}Crear compra</button>` : '<span class="estado e-desp">Ya viene en camino</span>'}</div>
+      <div class="ped-acc" style="margin:0">${porPedir.length ? `<button class="btn btn-p" data-a="crearCompra" data-id="${g.pv.id}">${ic('mas')}Crear compra</button>` : '<span class="estado e-desp">Ya viene en camino</span>'}<button class="btn btn-b" data-a="ncoAbrir" data-id="${g.pv.id}" aria-label="Nueva compra a ${esc(g.pv.nombre)}">${ic('mas')}Nueva compra</button></div></div>
       ${g.items.map(i => `<div class="compra-fila"><div class="crece"><b>${esc(i.p.nombre)}</b> <span class="medida">${esc(i.p.medida)}</span><small>Tienes ${i.p.stock}, el mínimo es ${i.p.minimo}${i.ec ? `. Vienen ${i.ec} en camino` : ''}.</small></div>
         ${i.sug ? `<span class="pres">Comprar ${i.sug} · ${esc(i.p.pres)}</span>` : '<span class="suave" style="font-weight:700;font-size:14px">Cubierto con lo que viene</span>'}</div>`).join('')}</div>`;
   }).join('');
@@ -1437,15 +1468,80 @@ function crearCompra(pvId) {
   aviso(`Compra ${c.num} creada para ${pv.nombre}. Cuando llegue, registra la recepción.`);
 }
 
+/* ---------- Nueva compra (ya recibida: suma al inventario al guardar) ---------- */
+function abrirNuevaCompra(pvId) {
+  ui.nco = { prov: pvId ? String(pvId) : '', items: {}, q: '', pago: PAGOS_COM[0], nota: '' };
+  abrirDlg(dlgNuevaCompra(), true); ncoRefrescar();
+  const f = $(pvId ? '#nco-q' : '#nco-prov'); if (f) f.focus();
+}
+function ncoLista() {
+  const q = (ui.nco.q || '').toLowerCase().trim(), pv = +ui.nco.prov;
+  const lista = S.productos.filter(p => !q || (nomP(p) + ' ' + p.cat).toLowerCase().includes(q)).sort((a, b) => (b.prov === pv) - (a.prov === pv));
+  if (!lista.length) return `<p class="vacio">No hay productos que coincidan con «${esc(q)}».</p>`;
+  return lista.map(p => {
+    const it = ui.nco.items[p.id], nv = nivel(p);
+    return `<div class="np-fila nco-fila"><div class="crece"><b>${esc(p.nombre)}</b> <span class="medida">${esc(p.medida)}</span>
+      <div class="np-meta"><span class="pres">${esc(p.pres)}</span><span class="quedan ${nv === 'ok' ? '' : nv}">Tienes ${ent(p.stock)}</span>${pv && p.prov === pv ? '<span class="suave">De este proveedor</span>' : ''}</div></div>
+      <div class="nco-in"><div><label for="nco-c-${p.id}">Cantidad</label><input class="campo nco-cant" id="nco-c-${p.id}" data-pid="${p.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${it && it.cant ? it.cant : ''}"></div>
+      <div class="costo"><label for="nco-k-${p.id}">Costo c/u</label><input class="campo nco-costo" id="nco-k-${p.id}" data-pid="${p.id}" type="number" inputmode="numeric" min="0" step="1" value="${it ? it.costo : (p.costo || 0)}"></div></div></div>`;
+  }).join('');
+}
+function ncoLeer(t) {
+  const pid = +t.dataset.pid, p = prod(pid); if (!p || !ui.nco) return;
+  const it = ui.nco.items[pid] || { cant: 0, costo: p.costo || 0 };
+  const n = Math.max(0, Math.floor(+t.value || 0));
+  if (t.classList.contains('nco-cant')) it.cant = n; else it.costo = n;
+  ui.nco.items[pid] = it;
+  ncoRefrescar();
+}
+const ncoLineas = () => Object.entries(ui.nco.items).filter(([, it]) => it.cant > 0);
+const ncoTotal = () => ncoLineas().reduce((s, [, it]) => s + it.cant * it.costo, 0);
+function ncoRem() {
+  const ls = ncoLineas(), pv = ui.nco.prov ? prov(ui.nco.prov) : null;
+  return `<h3>Compra</h3><div class="suave" style="font-size:14px">${pv ? esc(pv.nombre) : 'Falta elegir el proveedor'}</div>
+    ${ls.length ? `<ul>${ls.map(([id, it]) => { const p = prod(id); return `<li><span><b>${ent(it.cant)}</b> × ${esc(nomP(p))} <small class="suave">a ${plata(it.costo)}</small></span><b class="num">${plata(it.cant * it.costo)}</b></li>`; }).join('')}</ul>` : '<p class="suave" style="font-size:14px;margin:12px 0 0">Escribe cuántos compraste de cada producto.</p>'}
+    <div class="t-rem"><span>Total</span><b>${plata(ncoTotal())}</b></div>
+    <p class="suave" style="font-size:14px;margin:8px 0 0">Pago: <b>${esc(ui.nco.pago)}</b></p>`;
+}
+function ncoRefrescar() {
+  if (!ui.nco) return;
+  $('#nco-rem').innerHTML = ncoRem();
+  $('#nco-total').textContent = plata(ncoTotal());
+  $('#nco-ok').disabled = !ui.nco.prov || !ncoLineas().length;
+}
+function dlgNuevaCompra() {
+  return `<div class="dlg">
+  <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Nueva compra</h2><p>Registra lo que compraste. Al guardar, las cantidades se suman a la bodega.</p></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
+  <div class="dlg-cuerpo"><div class="np-grid"><div>
+    <div class="grupo"><label class="lbl" for="nco-prov">Proveedor</label><select class="campo" id="nco-prov"><option value="">Elige un proveedor…</option>${S.proveedores.map(pv => `<option value="${pv.id}"${+ui.nco.prov === pv.id ? ' selected' : ''}>${esc(pv.nombre)}</option>`).join('')}</select></div>
+    ${chipsPago('nco', PAGOS_COM, ui.nco.pago)}
+    <label class="lbl" for="nco-q" style="margin-top:14px">Buscar producto</label><div class="buscador" style="max-width:none">${ic('buscar')}<input class="campo" id="nco-q" type="search" placeholder="${esc(N.t.npBuscar)}" autocomplete="off"></div>
+    <div class="np-lista" id="nco-lista">${ncoLista()}</div>
+    <label class="lbl" for="nco-nota" style="margin-top:14px">Nota (opcional)</label><textarea class="campo" id="nco-nota" rows="2" maxlength="200" style="padding:10px 12px;height:auto;min-height:72px;max-height:160px;resize:vertical" placeholder="Ej.: factura del proveedor n.º 123">${esc(ui.nco.nota)}</textarea></div>
+    <aside class="remision" id="nco-rem" aria-live="polite">${ncoRem()}</aside></div></div>
+  <footer class="dlg-pie"><div class="total">Total de la compra<b id="nco-total">${plata(ncoTotal())}</b></div><button class="btn btn-b" data-a="cerrar">Cancelar</button><button class="btn btn-p" id="nco-ok" data-a="ncoGuardar" disabled>${ic('check')}Guardar compra</button></footer></div>`;
+}
+function ncoGuardar() {
+  if (!ui.nco) return;
+  const ls = ncoLineas(); if (!ui.nco.prov || !ls.length) return;
+  const n = S.sig.com++, pv = prov(ui.nco.prov), ahora = new Date().toISOString();
+  const lineas = ls.map(([id, it]) => { const p = prod(id); p.stock += it.cant; return { pid: p.id, cant: it.cant, rec: it.cant, costo: it.costo }; });
+  const c = { id: 'c' + n, num: 'COM-' + String(n).padStart(4, '0'), prov: pv.id, fecha: ahora, esperada: ahora, estado: 'Recibida', pago: ui.nco.pago, nota: limpiaTxt(ui.nco.nota), lineas };
+  S.compras.push(c); guardar();
+  const suma = lineas.reduce((s, l) => s + l.cant, 0);
+  ui.nco = null; cerrarDlg(); ir('compras');
+  aviso(`Compra ${c.num} guardada (${plata(totalC(c))}, ${c.pago}). ${suma === 1 ? 'Entró 1 ' + N.mezcla[0] : `Entraron ${suma} ${N.mezcla[1]}`} a la bodega.`);
+}
+
 /* ---------- Compras ---------- */
 V.compras = () => {
   const l = S.compras.slice().sort((a, b) => b.fecha.localeCompare(a.fecha));
   const porLlegar = S.compras.filter(c => c.estado !== 'Recibida');
   return `
   <div class="cab"><div><h1 class="h1">Compras</h1><p>${porLlegar.length ? `${porLlegar.length} compras por llegar. Ábrelas para registrar lo que llegó: se suma solo al inventario.` : 'Todo lo comprado ya llegó a la bodega.'}</p></div>
-    <div class="acciones"><a class="btn btn-b" href="#/inventario">${ic('inventario')}Ver qué comprar</a></div></div>
+    <div class="acciones"><a class="btn btn-b" href="#/inventario">${ic('inventario')}Ver qué comprar</a><button class="btn btn-p" id="nco-abrir" data-a="ncoAbrir">${ic('mas')}Nueva compra</button></div></div>
   <div class="t"><table><thead><tr><th>Compra</th><th>Proveedor</th><th>Llega</th><th class="num">Productos</th><th class="num">Total</th><th>Estado</th></tr></thead><tbody>
-  ${l.map(c => `<tr data-a="verCom" data-id="${c.id}">${td('Compra', `<button class="lnk" data-a="verCom" data-id="${c.id}">${c.num}</button><small>${fecha(c.fecha, false)}</small>`, 'tt')}${td('Proveedor', esc(prov(c.prov).nombre), 'ancho')}${td('Llega', c.estado === 'Recibida' ? 'Ya llegó' : fecha(c.esperada, false))}${td('Productos', c.lineas.length, 'num')}${td('Total', `<b>${plata(totalC(c))}</b>`, 'num')}${td('Estado', pill(c.estado), 'der')}</tr>`).join('')}
+  ${l.map(c => `<tr data-a="verCom" data-id="${c.id}">${td('Compra', `<button class="lnk" data-a="verCom" data-id="${c.id}">${c.num}</button><small>${fecha(c.fecha, false)}</small>`, 'tt')}${td('Proveedor', `${esc(prov(c.prov).nombre)}<small class="pago-tag">${esc(pagoCorto(c))}</small>`, 'ancho')}${td('Llega', c.estado === 'Recibida' ? 'Ya llegó' : fecha(c.esperada, false))}${td('Productos', c.lineas.length, 'num')}${td('Total', `<b>${plata(totalC(c))}</b>`, 'num')}${td('Estado', pill(c.estado), 'der')}</tr>`).join('')}
   </tbody></table></div>`;
 };
 function dlgCompra(id) {
@@ -1453,7 +1549,8 @@ function dlgCompra(id) {
   return `<div class="dlg">
   <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Compra ${c.num} ${pill(c.estado)}</h2><p>${esc(pv.nombre)}</p></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
   <div class="dlg-cuerpo">
-    <div class="ficha"><div><span>Proveedor</span><b>${esc(pv.nombre)}</b></div><div><span>Pedida</span><b>${fecha(c.fecha, false)}</b></div><div><span>${c.estado === 'Recibida' ? 'Estado' : 'Llega'}</span><b>${c.estado === 'Recibida' ? 'Ya llegó' : fecha(c.esperada, false)}</b></div></div>
+    <div class="ficha"><div><span>Proveedor</span><b>${esc(pv.nombre)}</b></div><div><span>Pedida</span><b>${fecha(c.fecha, false)}</b></div><div><span>${c.estado === 'Recibida' ? 'Estado' : 'Llega'}</span><b>${c.estado === 'Recibida' ? 'Ya llegó' : fecha(c.esperada, false)}</b></div><div><span>Pago</span><b>${esc(pagoDe(c))}</b></div></div>
+    ${c.nota ? `<p class="ped-nota">Nota: ${esc(c.nota)}</p>` : ''}
     ${rec ? `<div class="aviso">${ic('alerta')}<span>Escribe cuántos llegaron de cada producto. Si algo no llegó, déjalo en 0: la compra queda parcial y lo recibes después.</span></div>` : ''}
     <div class="t"><table><thead><tr><th>Producto</th><th class="num">Pedido</th><th class="num">Recibido</th><th class="num">Costo</th><th class="num">Total</th>${rec ? '<th class="num">Llega ahora</th>' : ''}</tr></thead><tbody>
     ${c.lineas.map((l, i) => { const p = prod(l.pid), falta = l.cant - l.rec; return `<tr>${td('Producto', `<b>${esc(p.nombre)}</b> <span class="medida">${esc(p.medida)}</span><small>${esc(p.pres)}</small>`, 'tt')}${td('Pedido', l.cant, 'num')}${td('Recibido', l.rec, 'num')}${td('Costo', plata(l.costo), 'num')}${td('Total', `<b>${plata(l.cant * l.costo)}</b>`, 'num')}${rec ? td('Llega ahora', falta > 0 ? `<label class="oculto" for="r-${i}">Llegan de ${esc(nomP(p))}</label><input class="campo recibir" id="r-${i}" type="number" inputmode="numeric" min="0" max="${falta}" value="${falta}">` : 'Completo', 'num ancho') : ''}</tr>`; }).join('')}
@@ -1538,11 +1635,11 @@ const dlg = $('#dlg');
 function abrirDlg(html, ancho = false) { dlg.innerHTML = html; dlg.classList.toggle('ancho', ancho); if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } }
 function cerrarDlg() { if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } }
 dlg.addEventListener('cancel', e => { const f = $('#np-nc'); if (f && !f.hidden) { e.preventDefault(); npNcCerrar(); } });
-dlg.addEventListener('close', () => { ui.recep = false; ui.np = null; ui.abierto = null; });
+dlg.addEventListener('close', () => { ui.recep = false; ui.np = null; ui.nco = null; ui.abierto = null; });
 dlg.addEventListener('click', e => { if (e.target === dlg) cerrarDlg(); });
 let tAviso;
 function aviso(txt) { const t = $('#toast'); t.innerHTML = ic('check') + '<span>' + esc(txt) + '</span>'; t.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => t.classList.remove('ver'), Math.min(9000, 4200 + Math.max(0, txt.length - 90) * 40)); }
-function abrirNuevo(cliId) { ui.np = { cli: cliId ? String(cliId) : '', items: {}, q: '' }; abrirDlg(dlgNuevo(), true); npRefrescar(); }
+function abrirNuevo(cliId) { ui.np = { cli: cliId ? String(cliId) : '', items: {}, q: '', pago: PAGOS[0] }; abrirDlg(dlgNuevo(), true); npRefrescar(); }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
@@ -1602,6 +1699,9 @@ document.addEventListener('click', e => {
     case 'catLlega': abrirMensajeCatalogo(); break;
     case 'catCopiar': catCopiar(); break;
     case 'catConvertir': catConvertir(); break;
+    case 'pagoSel': { const st = el.dataset.g === 'nco' ? ui.nco : ui.np; if (!st) break; st.pago = v; el.parentElement.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === el)); if (el.dataset.g === 'nco') ncoRefrescar(); else npRefrescar(); break; }
+    case 'ncoAbrir': e.stopPropagation(); abrirNuevaCompra(id); break;
+    case 'ncoGuardar': ncoGuardar(); break;
     case 'crearCompra': crearCompra(id); break;
     case 'recepcion': ui.recep = !ui.recep; abrirDlg(dlgCompra(id), true); { const f = $('#r-0') || dlg.querySelector('.recibir'); if (f) f.focus(); } break;
     case 'recepOk': recepOk(id); break;
@@ -1614,11 +1714,15 @@ document.addEventListener('input', e => {
   else if (t.id === 'cat-negocio' || t.id === 'cat-barrio') { S.miLista[t.id === 'cat-negocio' ? 'negocio' : 'barrio'] = t.value; guardar(); catChatLado(); }
   else if (t.id === 'nc-nombre') { const er = $('#nc-error'); if (er) er.hidden = true; t.removeAttribute('aria-invalid'); }
   else if (t.id === 'np-q') { ui.np.q = t.value; $('#np-lista').innerHTML = npLista(); }
+  else if (t.id === 'nco-q') { ui.nco.q = t.value; $('#nco-lista').innerHTML = ncoLista(); }
+  else if (t.classList && (t.classList.contains('nco-cant') || t.classList.contains('nco-costo'))) ncoLeer(t);
+  else if (t.id === 'nco-nota') { if (ui.nco) ui.nco.nota = t.value; }
   else if (t.id === 'wa-texto') { const b = $('#wa-burbuja'); if (b) b.innerHTML = waBurbuja(t.value) + `<time>${hora(new Date())}</time>`; $('#wa-link').href = 'https://wa.me/?text=' + encodeURIComponent(t.value); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'np-cli') { ui.np.cli = t.value; npRefrescar(); }
+  else if (t.id === 'nco-prov') { ui.nco.prov = t.value; $('#nco-lista').innerHTML = ncoLista(); ncoRefrescar(); }
   else if (t.id === 'wa-cli') { ui.waCli = +t.value; ui.waPed = null; render(); }
   else if (t.id === 'wa-ped') { ui.waPed = t.value; render(); }
   else if (t.classList.contains('cat-pres')) { const it = enLista(t.dataset.pid); if (it) { it.k = t.value === 'caja' ? 'caja' : 'u'; guardar(); catRefrescar(); } }
