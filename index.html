@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#241B16">
-<title>La Bolsa · Demo</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23B0175F'/%3E%3Cpath d='M10 12h4.5l1.8 4h7.4l1.8-4H30v20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z' fill='%23D8BC92'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#241B16" id="tema">
+<title>Demo</title>
+<link rel="icon" id="favicon" href="data:,">
 <style>
 :root{
   --sello-50:#FDF3F7;--sello-100:#FBE6EF;--sello-200:#F4C2D7;--sello-600:#B0175F;--sello-700:#8E1150;--sello-900:#5A0A32;
@@ -19,6 +19,9 @@
   --r-campo:8px;--r-tarjeta:12px;
   --sombra-flota:0 18px 40px -20px rgba(36,27,22,.45);
   --demo-alto:48px;
+  --rayado:rgba(94,68,37,.07);--puntos:rgba(94,68,37,.09);--lado-texto:#EDE4D8;--lado-pie:#CDBFAE;
+  --velo:rgba(36,27,22,.55);--sombra-burbuja:rgba(36,27,22,.18);--anulado:#ECE8E3;--chip-sub:#D8CCBE;--apagado:#BDB4AA;
+  --cat-cab-fondo:var(--sello-700);--cat-cab-raya:none;--cat-cab-sub:var(--sello-100);--kpi-ventas:var(--sello-600);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -35,30 +38,33 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 /* ---------- Franja DEMO ---------- */
 .demo-bar{position:sticky;top:0;z-index:70;height:var(--demo-alto);display:flex;align-items:center;gap:12px;padding:0 16px;
   background:var(--kraft-300);border-bottom:2px solid var(--tinta);
-  background-image:repeating-linear-gradient(-45deg,rgba(94,68,37,.07) 0 10px,transparent 10px 20px)}
+  background-image:repeating-linear-gradient(-45deg,var(--rayado) 0 10px,transparent 10px 20px)}
 .demo-bar p{margin:0;font-weight:700;font-size:15px;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .demo-bar .btn{margin-left:auto;min-height:36px;padding:0 12px;font-size:14px;border-color:var(--tinta)}
 .sello{display:inline-flex;align-items:center;gap:.35em;padding:0 8px;border:2.5px solid currentColor;outline:1px solid currentColor;outline-offset:2px;
   border-radius:3px;font-family:var(--f-titular);font-stretch:condensed;font-weight:800;letter-spacing:.08em;color:var(--sello-700);line-height:1.25}
 .demo-bar .sello{transform:rotate(-4deg);font-size:18px;background:rgba(255,255,255,.35)}
+.demo-negocio{margin-left:auto;flex:none;max-width:200px;min-height:36px;padding:0 6px;font:inherit;font-size:14px;font-weight:700;color:var(--tinta);background:rgba(255,255,255,.65);border:1.5px solid var(--tinta);border-radius:8px;cursor:pointer}
+.demo-negocio:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.demo-negocio:not([hidden]) + .btn{margin-left:0}
 
 /* ---------- Estructura ---------- */
 .app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:calc(100vh - var(--demo-alto))}
-.lado{position:sticky;top:var(--demo-alto);height:calc(100vh - var(--demo-alto));overflow:auto;background:var(--tinta);color:#EDE4D8;
+.lado{position:sticky;top:var(--demo-alto);height:calc(100vh - var(--demo-alto));overflow:auto;background:var(--tinta);color:var(--lado-texto);
   padding:20px 12px 16px;display:flex;flex-direction:column}
-.marca{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid #3A2E26;margin-bottom:8px;text-decoration:none;color:inherit}
+.marca{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--tinta-2);margin-bottom:8px;text-decoration:none;color:inherit}
 .marca svg{width:42px;height:42px;flex:none}
 .marca b{display:block;font-family:var(--f-titular);font-stretch:condensed;font-weight:800;font-size:26px;letter-spacing:.06em;line-height:1;color:#fff}
 .marca small{display:block;color:var(--kraft-300);font-size:13px;margin-top:3px}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav .g{font-size:13px;font-weight:700;color:var(--kraft-300);margin:16px 12px 4px}
-.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#EDE4D8;text-decoration:none;font-weight:700;font-size:15px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--lado-texto);text-decoration:none;font-weight:700;font-size:15px}
 .nav a:hover{background:var(--tinta-2)}
 .nav a[aria-current=page]{background:var(--sello-600);color:#fff}
 .nav .cnt{margin-left:auto;min-width:24px;padding:0 7px;border-radius:999px;background:var(--tinta-2);color:#fff;font-size:12px;text-align:center;line-height:22px}
 .nav .cnt.alerta{background:var(--aviso-claro);color:var(--aviso)}
 .nav a[aria-current=page] .cnt{background:rgba(255,255,255,.22);color:#fff}
-.lado-pie{margin-top:auto;padding:14px 12px 4px;font-size:13px;color:#CDBFAE;line-height:1.45}
+.lado-pie{margin-top:auto;padding:14px 12px 4px;font-size:13px;color:var(--lado-pie);line-height:1.45}
 .lado-pie b{color:#fff}
 main{padding:28px 32px 72px;min-width:0;max-width:1240px;width:100%}
 .top-movil{display:none}
@@ -68,12 +74,12 @@ main{padding:28px 32px 72px;min-width:0;max-width:1240px;width:100%}
   .app{grid-template-columns:minmax(0,1fr)}
   .lado{position:fixed;z-index:90;top:0;left:0;bottom:0;height:auto;width:min(290px,86vw);transform:translateX(-105%);transition:transform .25s ease;box-shadow:var(--sombra-flota)}
   .lado.abierto{transform:none}
-  .velo.abierto{display:block;position:fixed;inset:0;z-index:85;background:rgba(36,27,22,.55)}
+  .velo.abierto{display:block;position:fixed;inset:0;z-index:85;background:var(--velo)}
   .top-movil{display:flex;align-items:center;gap:8px;position:sticky;top:var(--demo-alto);z-index:60;height:56px;padding:0 8px 0 4px;background:#fff;border-bottom:1px solid var(--linea)}
   .top-movil b{font-family:var(--f-titular);font-stretch:condensed;font-weight:800;font-size:22px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   main{padding:18px 14px 80px}
 }
-@media (max-width:420px){.demo-bar{gap:8px;padding:0 10px}.demo-bar p{font-size:14px}.demo-bar .btn span{display:none}}
+@media (max-width:420px){.demo-bar{gap:8px;padding:0 10px}.demo-bar p{font-size:14px}.demo-bar .btn span{display:none}.demo-negocio{max-width:132px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ---------- Tipos y piezas ---------- */
@@ -105,7 +111,7 @@ main{padding:28px 32px 72px;min-width:0;max-width:1240px;width:100%}
 .e-pend{background:var(--aviso-claro);color:var(--aviso)}
 .e-desp{background:var(--sello-100);color:var(--sello-700)}
 .e-ok{background:var(--exito-claro);color:var(--exito)}
-.e-anul{background:#ECE8E3;color:var(--suave)}
+.e-anul{background:var(--anulado);color:var(--suave)}
 .e-mal{background:var(--error-claro);color:var(--error)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:14px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -116,7 +122,7 @@ main{padding:28px 32px 72px;min-width:0;max-width:1240px;width:100%}
 .chip span{font-weight:500;color:var(--suave)}
 .chip:hover{border-color:var(--tinta)}
 .chip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
-.chip[aria-pressed=true] span{color:#D8CCBE}
+.chip[aria-pressed=true] span{color:var(--chip-sub)}
 .panel{background:#fff;border:1px solid var(--linea);border-radius:var(--r-tarjeta);padding:18px 20px}
 .panel-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .panel-cab a{font-weight:700;font-size:15px}
@@ -208,7 +214,7 @@ textarea.campo{padding:12px;min-height:220px;resize:vertical;line-height:1.5}
 .paso{display:inline-flex;align-items:center;border:1.5px solid var(--linea-campo);border-radius:var(--r-campo);overflow:hidden;background:#fff;flex:none}
 .paso button{width:44px;height:44px;border:0;background:#fff;font-size:22px;font-weight:700;cursor:pointer;color:var(--sello-700)}
 .paso button:hover{background:var(--sello-50)}
-.paso button[disabled]{color:#BDB4AA;cursor:not-allowed;background:#fff}
+.paso button[disabled]{color:var(--apagado);cursor:not-allowed;background:#fff}
 .paso output{min-width:38px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 .recibir{width:88px;min-height:44px;text-align:right}
 
@@ -267,7 +273,7 @@ dialog::backdrop{background:rgba(36,27,22,.6)}
 .chat-cab{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 14px;border-bottom:1px solid var(--linea)}
 .avatar{width:38px;height:38px;border-radius:50%;background:var(--kraft-300);display:grid;place-items:center;font-weight:800;color:var(--kraft-800);flex:none}
 .chat-cab small{display:block;color:var(--suave);font-size:13px}
-.chat-cuerpo{padding:18px 14px;min-height:240px;background-image:radial-gradient(rgba(94,68,37,.09) 1px,transparent 1.5px);background-size:16px 16px}
+.chat-cuerpo{padding:18px 14px;min-height:240px;background-image:radial-gradient(var(--puntos) 1px,transparent 1.5px);background-size:16px 16px}
 .burbuja{background:#D9FDD3;border-radius:10px 10px 2px 10px;padding:10px 12px 18px;max-width:92%;margin-left:auto;white-space:pre-wrap;word-wrap:break-word;
   box-shadow:0 1px 0 rgba(0,0,0,.1);font-size:15px;position:relative;line-height:1.45}
 .burbuja time{position:absolute;right:10px;bottom:3px;font-size:11px;color:#5d6b60}
@@ -300,9 +306,9 @@ dialog::backdrop{background:rgba(36,27,22,.6)}
   .cat-pantalla{height:100%;overflow-y:auto;overscroll-behavior:contain}
   .cat-lado{display:block;max-width:520px}
 }
-.cat-cab{background:var(--sello-700);color:#fff;padding:20px 16px 16px}
+.cat-cab{background:var(--cat-cab-fondo);color:#fff;padding:20px 16px 16px;border-bottom:var(--cat-cab-raya)}
 .cat-cab h2{font:800 1.75rem/1 var(--f-titular);font-stretch:condensed;margin:0;letter-spacing:.01em}
-.cat-cab p{margin:6px 0 0;font-size:14px;color:var(--sello-100)}
+.cat-cab p{margin:6px 0 0;font-size:14px;color:var(--cat-cab-sub)}
 .cat-buscar{margin-top:14px;display:block;width:100%;height:44px;border-radius:var(--r-campo);border:2px solid transparent;padding:0 12px;background:#fff;color:var(--tinta)}
 .cat-buscar:focus{outline:none;border-color:var(--etiqueta)}
 .cat-chips-caja{background:var(--kraft-100);border-bottom:1px dashed var(--kraft-500)}
@@ -333,7 +339,7 @@ dialog::backdrop{background:rgba(36,27,22,.6)}
 .cat-btn-wa{display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--wa-borde);border-radius:var(--r-campo);background:var(--wa);color:var(--tinta);font-weight:700;cursor:pointer;text-decoration:none}
 .cat-btn-wa:hover{background:var(--wa-hover)}
 /* Cajón Mi lista */
-.cat-velo{position:absolute;inset:0;z-index:5;border:0;background:rgba(36,27,22,.55);cursor:pointer}
+.cat-velo{position:absolute;inset:0;z-index:5;border:0;background:var(--velo);cursor:pointer}
 .cat-cajon{position:absolute;top:0;right:0;bottom:0;z-index:6;width:min(100%,360px);display:flex;flex-direction:column;background:#fff;box-shadow:var(--sombra-flota);animation:cat-entra .22s ease-out}
 @media (max-width:959px){.cat-velo{position:fixed;z-index:80}.cat-cajon{position:fixed;z-index:81;width:min(100%,420px)}}
 @keyframes cat-entra{from{transform:translateX(100%)}to{transform:none}}
@@ -376,26 +382,274 @@ dialog::backdrop{background:rgba(36,27,22,.6)}
 .wa-chat{background:#EFE7DD;border:1px solid var(--linea);border-radius:var(--r-tarjeta);padding:14px}
 .wa-chat-cab{display:flex;align-items:center;gap:10px;margin:-14px -14px 12px;padding:10px 14px;background:var(--wa-borde);color:#fff;border-radius:var(--r-tarjeta) var(--r-tarjeta) 0 0;font-size:14px}
 .wa-chat-cab b{display:block;font-size:15px}
-.wa-burbuja{position:relative;max-width:92%;padding:8px 10px 20px;background:#fff;border-radius:2px 12px 12px 12px;box-shadow:0 1px 1px rgba(36,27,22,.18);white-space:pre-wrap;word-wrap:break-word;font-size:15px;line-height:1.45;color:var(--tinta)}
+.wa-burbuja{position:relative;max-width:92%;padding:8px 10px 20px;background:#fff;border-radius:2px 12px 12px 12px;box-shadow:0 1px 1px var(--sombra-burbuja);white-space:pre-wrap;word-wrap:break-word;font-size:15px;line-height:1.45;color:var(--tinta)}
 .wa-burbuja.vacia{color:var(--suave);font-style:normal;padding-bottom:8px}
 .wa-hora{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--suave)}
 .cat-lado-conv{margin-top:14px}
 </style>
+<script>
+/* =====================================================================
+   NEGOCIOS DE LA DEMO
+   Se elige con ?negocio=<clave> en la dirección:
+     demo.html                      → desechables (por defecto)
+     demo.html?negocio=desechables  → distribuidora de desechables
+     demo.html?negocio=motos        → lujos y repuestos de motos
+   Para sumar un rubro (ferretería, papelería…): copia un bloque entero,
+   cámbiale la clave y los datos. Todo lo demás de la demo es común.
+   - clave: nombre del guardado en el navegador (uno distinto por rubro).
+   - paleta: solo los colores que cambian respecto a La Bolsa (variables CSS).
+   - productos: [nombre, medida, presentación, precio, costo, stock, mínimo, proveedor, categoría]
+   - compras: [id, número, proveedor, hace días, llega hace días, estado, [[producto, pedidas, recibidas], …]]
+   - unidades: primera palabra de la presentación → [singular, plural]
+   - contarPor: 'presentacion' (2 Paquete x 50) o 'unidad' (2 pares)
+   ===================================================================== */
+var NEGOCIOS = {
+  desechables: {
+    etiqueta: 'Desechables',
+    nombre: 'Distribuidora Ejemplo',
+    app: 'La Bolsa',
+    marca: 'LA BOLSA', marcaSub: 'Distribuidora Ejemplo',
+    clave: 'labolsa-demo-v1',
+    temaColor: '#241B16',
+    favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23B0175F'/%3E%3Cpath d='M10 12h4.5l1.8 4h7.4l1.8-4H30v20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z' fill='%23D8BC92'/%3E%3C/svg%3E",
+    logo: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#B0175F"/><path d="M10 11h4.6l1.8 4.2h7.2l1.8-4.2H30v21a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#D8BC92"/><path d="M14.6 11c0-3.4 2-5 5.4-5s5.4 1.6 5.4 5" fill="none" stroke="#D8BC92" stroke-width="2"/><text x="20" y="30.5" text-anchor="middle" font-family="Bahnschrift,Arial Narrow,sans-serif" font-weight="800" font-size="13" fill="#8E1150">B</text></svg>',
+    paleta: {},
+    css: '',
+    cats: ['Vasos', 'Platos', 'Cubiertos', 'Bolsas', 'Contenedores', 'Otros'],
+    dib: {
+      Vasos: '<path d="M13 9h22l-3.2 31a2 2 0 0 1-2 1.8H18.2a2 2 0 0 1-2-1.8z"/><path d="M14.3 20h19.4"/>',
+      Platos: '<ellipse cx="24" cy="26" rx="18" ry="8"/><ellipse cx="24" cy="25" rx="10" ry="4"/>',
+      Bolsas: '<path d="M10 16h28l-2 24H12z"/><path d="M18 16v-3a6 6 0 0 1 12 0v3"/>',
+      Contenedores: '<path d="M8 22h32l-3 16H11z"/><path d="M6 22l6-8h24l6 8"/>',
+      Cubiertos: '<path d="M16 6v12a3 3 0 0 0 6 0V6M19 6v36"/><path d="M32 6c-3 3-4 8-4 14h4v22"/>',
+      rollo: '<rect x="6" y="18" width="36" height="12" rx="2"/><circle cx="10" cy="24" r="2.5"/>'
+    },
+    dibujoDe: function (p) { return /^rollo/i.test(p.pres) ? 'rollo' : p.cat; },
+    sepMedida: ' ',
+    productos: [
+      ['Vaso plástico','7 oz','Paquete x50',6500,4800,120,40,1,'Vasos'],
+      ['Vaso plástico','12 oz','Paquete x50',9800,7200,35,40,1,'Vasos'],
+      ['Vaso térmico de icopor','8 oz','Paquete x25',7400,5300,60,30,1,'Vasos'],
+      ['Plato llano','23 cm','Paquete x20',5900,4100,18,30,1,'Platos'],
+      ['Plato hondo','15 cm','Paquete x25',6200,4400,80,30,1,'Platos'],
+      ['Cuchara plástica','sopera','Paquete x100',8500,6000,90,40,1,'Cubiertos'],
+      ['Tenedor plástico','mesa','Paquete x100',8500,6000,12,40,1,'Cubiertos'],
+      ['Bolsa camiseta','30×40','Paquete x100',7800,5400,150,50,2,'Bolsas'],
+      ['Bolsa camiseta','40×60','Paquete x100',14500,10300,70,40,2,'Bolsas'],
+      ['Bolsa de basura negra','65×90','Paquete x10',6900,4700,0,25,2,'Bolsas'],
+      ['Contenedor de icopor','J1','Paquete x25',11200,8100,45,25,2,'Contenedores'],
+      ['Contenedor bisagra','1 división','Paquete x50',19900,14600,22,20,2,'Contenedores'],
+      ['Servilleta','30×30','Paquete x300',9300,6800,64,30,2,'Otros'],
+      ['Pitillo flexible','21 cm','Paquete x500',12400,8900,5,20,1,'Otros'],
+      ['Papel aluminio','30 cm × 7 m','Rollo',4900,3300,40,20,2,'Otros']
+    ],
+    clientes: [
+      { id: 1, nombre: 'Cafetería El Trigal', contacto: 'Marta', barrio: 'Chapinero', tel: '300 000 0101' },
+      { id: 2, nombre: 'Restaurante Doña Rosa', contacto: 'Rosa', barrio: 'Suba', tel: '300 000 0102' },
+      { id: 3, nombre: 'Frutería La Cosecha', contacto: 'Andrés', barrio: 'Kennedy', tel: '300 000 0103' },
+      { id: 4, nombre: 'Panadería San Mateo', contacto: 'Luis', barrio: 'Engativá', tel: '300 000 0104' },
+      { id: 5, nombre: 'Asadero El Carbón', contacto: 'Diana', barrio: 'Fontibón', tel: '300 000 0105' },
+      { id: 6, nombre: 'Tienda Mi Barrio', contacto: 'Jorge', barrio: 'Bosa', tel: '300 000 0106' }
+    ],
+    proveedores: [
+      { id: 1, nombre: 'Plásticos Andinos S.A.S.', lleva: 'Vasos, platos, cubiertos y pitillos', dias: 2 },
+      { id: 2, nombre: 'Empaques del Valle Ltda.', lleva: 'Bolsas, contenedores, servilletas y aluminio', dias: 3 }
+    ],
+    compras: [
+      ['c21', 'COM-0021', 1, 12, 10, 'Recibida', [[1,60,60], [2,40,40], [6,30,30]]],
+      ['c22', 'COM-0022', 2, 6, 4, 'Recibida', [[8,80,80], [9,40,40], [13,30,30]]],
+      ['c23', 'COM-0023', 1, 2, -1, 'Pendiente', [[7,50,0], [14,30,0], [4,40,0]]],
+      ['c24', 'COM-0024', 2, 1, -2, 'Pendiente', [[10,40,0], [12,20,0]]]
+    ],
+    maxCant: 8,
+    unidades: { paquete: ['paquete', 'paquetes'], rollo: ['rollo', 'rollos'] },
+    unidadBase: 'paquete',
+    mezcla: ['paquete', 'paquetes'],
+    mayor: 'Caja x 10 ',
+    contarPor: 'presentacion',
+    t: {
+      saludo: 'Distribuidora Ejemplo',
+      lugar: 'negocio',
+      npBuscar: 'Vaso, bolsa, J1…',
+      prodBuscar: 'Buscar: vaso, 12 oz, J1…',
+      prodSub: 'productos en el catálogo, con su presentación, precio de venta y lo que te cuestan.',
+      invSub: 'Las cajas muestran cuánto queda; la raya negra es el mínimo de cada producto.',
+      waNota: 'En La Bolsa va directo al chat del cliente.',
+      colorHoy: 'magenta',
+      catSub: 'Desechables al por mayor y al detal',
+      catBuscar: 'Buscar vasos, bolsas, platos…',
+      catNota: 'Estos son precios al detal. Al por mayor sale más económico: escríbanos con la cantidad y le cotizamos.',
+      catNoHay: 'Escríbanos por WhatsApp y le decimos si lo tenemos.',
+      cajonPie: 'Al por mayor sale más económico.',
+      campoNegocio: 'Nombre de tu negocio',
+      campoEjemplo: 'Ej.: Cafetería El Trigal',
+      llegaA: 'a la Distribuidora Ejemplo',
+      quiero: 'quiero hacer un pedido.',
+      pregunta: '¿Me confirmas disponibilidad y precio por cantidad?'
+    },
+    wa: {
+      camino: function (c, p, lineas, total) { return `Hola, ${c.contacto} 👋\nTu pedido *${p.num}* ya va en camino 🚚\n\n${lineas}\n\n*Total a pagar: ${total}*\nLlega hoy a ${c.nombre}. Puedes pagar en efectivo o por transferencia.\n\nDistribuidora Ejemplo`; },
+      confirmar: function (c, p, lineas, total) { return `Hola, ${c.contacto} 👋\nTe confirmamos el pedido *${p.num}* de ${c.nombre}:\n\n${lineas}\n\n*Total: ${total}*\nSi quieres cambiar algo, responde este mensaje antes de que salga el camión.\n\nGracias por comprarnos.\nDistribuidora Ejemplo`; }
+    }
+  },
+
+  motos: {
+    etiqueta: 'Repuestos de motos',
+    nombre: 'MotoLujos Ejemplo',
+    app: 'MotoLujos',
+    marca: 'MOTOLUJOS', marcaSub: 'Lujos y repuestos · Ejemplo',
+    clave: 'motolujos-demo-v1',
+    temaColor: '#16181C',
+    favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23C8102E'/%3E%3Ccircle cx='23' cy='21' r='10' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M23 11v20M13 21h20' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='23' cy='21' r='3.4' fill='%23FFC21A'/%3E%3Cpath d='M3 15h6M2 21h6M3 27h6' stroke='%2316181C' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E",
+    logo: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#C8102E"/><circle cx="23" cy="21" r="10" fill="none" stroke="#fff" stroke-width="3"/><path d="M23 11v20M13 21h20" stroke="#fff" stroke-width="2"/><circle cx="23" cy="21" r="3.4" fill="#FFC21A"/><path d="M3 15h6M2 21h6M3 27h6" stroke="#16181C" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    paleta: {
+      '--sello-50': '#FDF2F3', '--sello-100': '#FBE3E6', '--sello-200': '#F5BEC6', '--sello-600': '#C8102E', '--sello-700': '#8F0A1F', '--sello-900': '#5C0614',
+      '--kraft-100': '#ECEEF1', '--kraft-200': '#D9DDE2', '--kraft-300': '#B8BEC6', '--kraft-500': '#6B7480', '--kraft-800': '#2F353D',
+      '--etiqueta': '#FFC21A', '--etiqueta-claro': '#FFF4D1',
+      '--tinta': '#16181C', '--tinta-2': '#2A2E35', '--suave': '#5A616B', '--fondo': '#F1F2F4', '--papel': '#F9FAFB', '--linea': '#D9DDE2', '--linea-campo': '#7D8591',
+      '--sombra-flota': '0 18px 40px -20px rgba(22,24,28,.45)',
+      '--rayado': 'rgba(22,24,28,.08)', '--puntos': 'rgba(22,24,28,.08)',
+      '--lado-texto': '#E8EAED', '--lado-pie': '#B8BEC6',
+      '--velo': 'rgba(22,24,28,.55)', '--sombra-burbuja': 'rgba(22,24,28,.18)',
+      '--anulado': '#E6E8EB', '--chip-sub': '#C9CED6', '--apagado': '#B4BAC2',
+      '--cat-cab-fondo': 'var(--tinta)', '--cat-cab-raya': '4px solid var(--sello-600)', '--cat-cab-sub': 'var(--kraft-300)',
+      '--kpi-ventas': 'var(--etiqueta)'
+    },
+    css: 'dialog::backdrop{background:rgba(22,24,28,.6)}',
+    cats: ['Lujos', 'Luces LED', 'Espejos y manubrios', 'Frenos', 'Kit de arrastre', 'Llantas', 'Lubricantes', 'Eléctricos', 'Cascos y protección', 'Tornillería'],
+    dib: {
+      'Lujos': '<path d="M14 8h20l8 10-18 22L6 18z"/><path d="M6 18h36M18 8l-4 10 10 22 10-22-4-10"/>',
+      'Luces LED': '<path d="M24 6a12 12 0 0 0-7 21.7V32h14v-4.3A12 12 0 0 0 24 6z"/><path d="M18 37h12M20 42h8"/>',
+      'Espejos y manubrios': '<ellipse cx="28" cy="16" rx="13" ry="9"/><path d="M20 23L10 40M6 40h8"/>',
+      'Frenos': '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="5"/><path d="M24 11v2M24 35v2M11 24h2M35 24h2M15 15l1.4 1.4M31.6 31.6L33 33M15 33l1.4-1.4M31.6 16.4L33 15"/>',
+      'Kit de arrastre': '<circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="4"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11.3 11.3l4.2 4.2M32.5 32.5l4.2 4.2M11.3 36.7l4.2-4.2M32.5 15.5l4.2-4.2"/>',
+      'Llantas': '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="3"/><path d="M24 13v8M24 27v8M13 24h8M27 24h8"/>',
+      'Lubricantes': '<path d="M18 6h8v6l6 6v22a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V18l6-6z"/><path d="M12 26h20"/><path d="M39 12c2 3 3 5 3 6.5a3 3 0 0 1-6 0c0-1.5 1-3.5 3-6.5z"/>',
+      'Eléctricos': '<rect x="6" y="14" width="36" height="24" rx="2"/><path d="M13 14v-4h6v4M29 14v-4h6v4"/><path d="M26 19l-6 8h8l-6 8"/>',
+      'Cascos y protección': '<path d="M6 32c0-11 8-20 19-20 9 0 17 7 17 16v6H18z"/><path d="M26 20h16v8H26a4 4 0 0 1 0-8z"/><path d="M6 32h12v6H8"/>',
+      'Tornillería': '<path d="M16 6h16l4 7-4 7H16l-4-7z"/><path d="M20 20v20a4 4 0 0 0 8 0V20"/><path d="M20 26l8-3M20 32l8-3M20 38l8-3"/>'
+    },
+    sepMedida: ' · ',
+    productos: [
+      ['Manigueta CNC ajustable roja','Pulsar NS 200','Par',85000,52000,14,6,1,'Lujos'],
+      ['Protector de tanque en gel','Universal','Unidad',18000,9500,40,15,1,'Lujos'],
+      ['Slider anticaída','Yamaha FZ 2.0','Par',95000,61000,4,6,1,'Lujos'],
+      ['Puños con contrapesos','Universal 7/8"','Par',32000,18000,25,10,1,'Lujos'],
+      ['Cinta reflectiva para rin','Rin 17"','Juego',22000,11000,30,10,1,'Lujos'],
+      ['Bombillo LED H4 6000K','Pulsar NS 200 / FZ','Unidad',45000,26000,38,15,1,'Luces LED'],
+      ['Direccionales LED secuenciales','Universal','Par',38000,21000,6,10,1,'Luces LED'],
+      ['Exploradoras LED 40 W con base','Universal','Par',120000,78000,9,4,1,'Luces LED'],
+      ['Bombillo LED stop T10','Boxer CT100 / AKT 125','Par',12000,5500,60,20,1,'Luces LED'],
+      ['Espejos retrovisores racing','Rosca 10 mm','Par',42000,24000,18,8,1,'Espejos y manubrios'],
+      ['Manubrio en aluminio 7/8"','NKD 125 / AKT 125','Unidad',75000,46000,0,3,1,'Espejos y manubrios'],
+      ['Pastillas de freno delanteras','Pulsar NS 200','Juego',28000,15500,45,15,2,'Frenos'],
+      ['Bandas de freno traseras','Boxer CT100','Juego',18000,9000,12,15,2,'Frenos'],
+      ['Disco de freno delantero','Yamaha FZ 2.0','Unidad',135000,88000,5,3,2,'Frenos'],
+      ['Líquido de frenos DOT 4','250 ml','Unidad',16000,9000,30,10,3,'Frenos'],
+      ['Kit de arrastre 428H','NKD 125','Kit',89000,58000,10,6,2,'Kit de arrastre'],
+      ['Kit de arrastre 428H reforzado','Boxer CT100','Kit',82000,53000,3,6,2,'Kit de arrastre'],
+      ['Kit de arrastre 520 con retenes','Pulsar NS 200','Kit',245000,168000,4,3,2,'Kit de arrastre'],
+      ['Cadena 428H 118 eslabones','AKT 125 / Suzuki GN 125','Unidad',48000,30000,20,8,2,'Kit de arrastre'],
+      ['Llanta trasera 90/90-18','Boxer CT100 / GN 125','Unidad',165000,118000,8,4,3,'Llantas'],
+      ['Llanta delantera 2.75-18','AKT 125 / NKD 125','Unidad',128000,90000,2,4,3,'Llantas'],
+      ['Neumático (tubo) 3.00-18','Rin 18','Unidad',24000,14000,35,12,3,'Llantas'],
+      ['Aceite 4T 20W-50 mineral','Motor 4 tiempos','Litro',28000,19000,90,30,3,'Lubricantes'],
+      ['Aceite 4T 10W-40 semisintético','Motor 4 tiempos','Litro',39000,27000,22,25,3,'Lubricantes'],
+      ['Lubricante de cadena en spray','400 ml','Unidad',26000,15000,28,10,3,'Lubricantes'],
+      ['Batería sellada 12V 5Ah','Boxer CT100 / AKT 125','Unidad',115000,79000,7,4,1,'Eléctricos'],
+      ['Pito doble tono 12V','Universal','Unidad',35000,19000,0,5,1,'Eléctricos'],
+      ['Cargador USB para manubrio','Universal 12V','Unidad',30000,15000,24,8,1,'Eléctricos'],
+      ['Casco integral certificado','Tallas S a XL','Unidad',260000,185000,6,4,4,'Cascos y protección'],
+      ['Guantes con protección','Tallas M a XL','Par',55000,32000,15,6,4,'Cascos y protección'],
+      ['Impermeable reflectivo 2 piezas','Tallas M a XL','Juego',85000,52000,3,5,4,'Cascos y protección'],
+      ['Tornillos de carenaje anodizados','M6 · Universal','Bolsa x 20',18000,8000,40,15,2,'Tornillería']
+    ],
+    clientes: [
+      { id: 1, nombre: 'Taller Los Pistones', contacto: 'Wilson', barrio: 'Patio Bonito', tel: '300 000 0101' },
+      { id: 2, nombre: 'Motos y Lujos La 68', contacto: 'Yesenia', barrio: 'Engativá', tel: '300 000 0102' },
+      { id: 3, nombre: 'Mensajería Rápido Express', contacto: 'Camilo', barrio: 'Fontibón', tel: '300 000 0103' },
+      { id: 4, nombre: 'Domicilios El Fogón', contacto: 'Paola', barrio: 'Chapinero', tel: '300 000 0104' },
+      { id: 5, nombre: 'Taller Moto Rincón', contacto: 'Hernán', barrio: 'Suba Rincón', tel: '300 000 0105' },
+      { id: 6, nombre: 'Repuestos El Tunal', contacto: 'Fredy', barrio: 'Tunjuelito', tel: '300 000 0106' },
+      { id: 7, nombre: 'Brayan Rodríguez (motociclista)', contacto: 'Brayan', barrio: 'Bosa', tel: '300 000 0107' },
+      { id: 8, nombre: 'Karen Gómez (motociclista)', contacto: 'Karen', barrio: 'Usme', tel: '300 000 0108' }
+    ],
+    proveedores: [
+      { id: 1, nombre: 'Importadora Racing Andina S.A.S.', lleva: 'Lujos, luces LED, espejos y eléctricos', dias: 3 },
+      { id: 2, nombre: 'Repuestos Moto Center Ltda.', lleva: 'Frenos, kits de arrastre y tornillería', dias: 2 },
+      { id: 3, nombre: 'Llantas y Lubricantes del Norte S.A.S.', lleva: 'Llantas, aceites y líquidos', dias: 2 },
+      { id: 4, nombre: 'Protección Motera Colombia S.A.S.', lleva: 'Cascos, guantes e impermeables', dias: 5 }
+    ],
+    compras: [
+      ['c21', 'COM-0021', 3, 12, 10, 'Recibida', [[23,60,60], [22,24,24], [25,12,12]]],
+      ['c22', 'COM-0022', 1, 6, 3, 'Recibida', [[6,30,30], [10,12,12], [4,20,20]]],
+      ['c23', 'COM-0023', 2, 2, -1, 'Pendiente', [[13,30,0], [17,10,0], [32,20,0]]],
+      ['c24', 'COM-0024', 1, 1, -2, 'Pendiente', [[7,20,0], [27,10,0]]]
+    ],
+    maxCant: 3,
+    unidades: { unidad: ['unidad', 'unidades'], par: ['par', 'pares'], juego: ['juego', 'juegos'], kit: ['kit', 'kits'], litro: ['litro', 'litros'], bolsa: ['bolsa', 'bolsas'] },
+    unidadBase: 'unidad',
+    mezcla: ['artículo', 'artículos'],
+    mayor: 'Por mayor x 10 ',
+    contarPor: 'unidad',
+    t: {
+      saludo: 'MotoLujos',
+      lugar: 'almacén',
+      npBuscar: 'Kit, LED, NKD, pastillas…',
+      prodBuscar: 'Buscar: kit NKD, LED, Pulsar…',
+      prodSub: 'productos, con la moto a la que le sirven, precio de venta y lo que te cuestan.',
+      invSub: 'Las barras muestran cuánto queda; la raya negra es el mínimo de cada producto.',
+      waNota: 'En la app real va directo al chat del cliente.',
+      colorHoy: 'roja',
+      catSub: 'Lujos y repuestos para tu moto · al detal y para talleres',
+      catBuscar: 'Busque por repuesto o por moto: NKD, LED…',
+      catNota: 'Precios al detal. ¿Tiene taller, mensajería o flota de domicilios? Escríbanos y le damos precio de taller.',
+      catNoHay: 'Escríbanos por WhatsApp con la referencia de su moto y le decimos si lo tenemos.',
+      cajonPie: '¿Es taller o flota? Pida precio especial.',
+      campoNegocio: 'Su nombre o su taller',
+      campoEjemplo: 'Ej.: Taller Los Pistones',
+      llegaA: 'a MotoLujos Ejemplo',
+      quiero: 'quiero pedir unos repuestos.',
+      pregunta: '¿Me confirma si hay y si le sirve a mi moto?'
+    },
+    wa: {
+      camino: function (c, p, lineas, total) { return `Hola, ${c.contacto} 👋\nTu pedido *${p.num}* ya va en camino 🏍️\n\n${lineas}\n\n*Total a pagar: ${total}*\nLlega hoy a ${c.nombre} (${c.barrio}). Puedes pagar en efectivo, Nequi o transferencia.\n\nMotoLujos Ejemplo`; },
+      confirmar: function (c, p, lineas, total) { return `Hola, ${c.contacto} 👋\nTe confirmamos el pedido *${p.num}*:\n\n${lineas}\n\n*Total: ${total}*\nSi algo no le sirve a tu moto o quieres cambiarlo, responde antes de que salga el domiciliario.\n\nGracias por comprarnos 🏁\nMotoLujos Ejemplo`; }
+    }
+  }
+};
+
+/* Elige el negocio y aplica marca, pestaña y colores antes de pintar la página. */
+var NEGOCIO = (function () {
+  var k = '';
+  try { k = (new URLSearchParams(location.search).get('negocio') || '').toLowerCase().trim(); } catch (e) {}
+  if (!Object.prototype.hasOwnProperty.call(NEGOCIOS, k)) k = 'desechables';
+  var N = NEGOCIOS[k];
+  N.id = k;
+  document.documentElement.setAttribute('data-negocio', k);
+  document.title = N.app + ' · Demo';
+  document.getElementById('tema').setAttribute('content', N.temaColor);
+  document.getElementById('favicon').setAttribute('href', N.favicon);
+  var css = Object.keys(N.paleta).map(function (v) { return v + ':' + N.paleta[v]; }).join(';');
+  var st = document.createElement('style');
+  st.textContent = (css ? ':root{' + css + '}\n' : '') + (N.css || '');
+  document.head.appendChild(st);
+  return N;
+})();
+</script>
 </head>
 <body>
 
 <div class="demo-bar" role="region" aria-label="Aviso de demostración">
   <span class="sello">DEMO</span>
   <p>— datos de ejemplo</p>
+  <select class="demo-negocio" id="negocioSel" aria-label="Negocio de la demo" title="Cambiar de negocio" hidden></select>
   <button class="btn btn-b" type="button" data-a="reiniciar" aria-label="Reiniciar demo" title="Reiniciar demo"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5"/></svg><span>Reiniciar demo</span></button>
 </div>
 
 <div class="app">
   <aside class="lado" id="lado" aria-label="Menú principal">
-    <a class="marca" href="#/inicio">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#B0175F"/><path d="M10 11h4.6l1.8 4.2h7.2l1.8-4.2H30v21a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#D8BC92"/><path d="M14.6 11c0-3.4 2-5 5.4-5s5.4 1.6 5.4 5" fill="none" stroke="#D8BC92" stroke-width="2"/><text x="20" y="30.5" text-anchor="middle" font-family="Bahnschrift,Arial Narrow,sans-serif" font-weight="800" font-size="13" fill="#8E1150">B</text></svg>
-      <span><b>LA BOLSA</b><small>Distribuidora Ejemplo</small></span>
-    </a>
+    <a class="marca" href="#/inicio"></a>
     <nav class="nav" id="nav"></nav>
     <div class="lado-pie"><b>Esto es una demostración.</b> Todo lo que hagas se guarda solo en este navegador. Con «Reiniciar demo» vuelves al principio.</div>
   </aside>
@@ -417,7 +671,18 @@ dialog::backdrop{background:rgba(36,27,22,.6)}
 <script>
 (() => {
 'use strict';
-const CLAVE = 'labolsa-demo-v1';
+const N = window.NEGOCIO;
+(() => {
+  const sel = document.getElementById('negocioSel');
+  const q = new URLSearchParams(location.search);
+  if (/^(1|si|sí|true)$/i.test((q.get('fijo') || '').trim())) { sel.remove(); return; }
+  const todos = window.NEGOCIOS;
+  sel.innerHTML = Object.keys(todos).map(k => `<option value="${k}"${k === N.id ? ' selected' : ''}>${todos[k].etiqueta || k}</option>`).join('');
+  sel.hidden = false;
+  sel.addEventListener('change', () => { q.set('negocio', sel.value); location.search = q.toString(); });
+})();
+document.querySelector('#lado .marca').innerHTML = N.logo + `<span><b>${N.marca}</b><small>${N.marcaSub}</small></span>`;
+const CLAVE = N.clave;
 const DIA = 864e5;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -464,36 +729,10 @@ function azar(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.i
 
 function semilla() {
   const r = azar(2026);
-  const P = [
-    ['Vaso plástico','7 oz','Paquete x50',6500,4800,120,40,1,'Vasos'],
-    ['Vaso plástico','12 oz','Paquete x50',9800,7200,35,40,1,'Vasos'],
-    ['Vaso térmico de icopor','8 oz','Paquete x25',7400,5300,60,30,1,'Vasos'],
-    ['Plato llano','23 cm','Paquete x20',5900,4100,18,30,1,'Platos'],
-    ['Plato hondo','15 cm','Paquete x25',6200,4400,80,30,1,'Platos'],
-    ['Cuchara plástica','sopera','Paquete x100',8500,6000,90,40,1,'Cubiertos'],
-    ['Tenedor plástico','mesa','Paquete x100',8500,6000,12,40,1,'Cubiertos'],
-    ['Bolsa camiseta','30×40','Paquete x100',7800,5400,150,50,2,'Bolsas'],
-    ['Bolsa camiseta','40×60','Paquete x100',14500,10300,70,40,2,'Bolsas'],
-    ['Bolsa de basura negra','65×90','Paquete x10',6900,4700,0,25,2,'Bolsas'],
-    ['Contenedor de icopor','J1','Paquete x25',11200,8100,45,25,2,'Contenedores'],
-    ['Contenedor bisagra','1 división','Paquete x50',19900,14600,22,20,2,'Contenedores'],
-    ['Servilleta','30×30','Paquete x300',9300,6800,64,30,2,'Otros'],
-    ['Pitillo flexible','21 cm','Paquete x500',12400,8900,5,20,1,'Otros'],
-    ['Papel aluminio','30 cm × 7 m','Rollo',4900,3300,40,20,2,'Otros']
-  ];
+  const P = N.productos;
   const productos = P.map((p, i) => ({ id: i + 1, nombre: p[0], medida: p[1], pres: p[2], precio: p[3], costo: p[4], stock: p[5], minimo: p[6], prov: p[7], cat: p[8] }));
-  const clientes = [
-    { id: 1, nombre: 'Cafetería El Trigal', contacto: 'Marta', barrio: 'Chapinero', tel: '300 000 0101' },
-    { id: 2, nombre: 'Restaurante Doña Rosa', contacto: 'Rosa', barrio: 'Suba', tel: '300 000 0102' },
-    { id: 3, nombre: 'Frutería La Cosecha', contacto: 'Andrés', barrio: 'Kennedy', tel: '300 000 0103' },
-    { id: 4, nombre: 'Panadería San Mateo', contacto: 'Luis', barrio: 'Engativá', tel: '300 000 0104' },
-    { id: 5, nombre: 'Asadero El Carbón', contacto: 'Diana', barrio: 'Fontibón', tel: '300 000 0105' },
-    { id: 6, nombre: 'Tienda Mi Barrio', contacto: 'Jorge', barrio: 'Bosa', tel: '300 000 0106' }
-  ];
-  const proveedores = [
-    { id: 1, nombre: 'Plásticos Andinos S.A.S.', lleva: 'Vasos, platos, cubiertos y pitillos', dias: 2 },
-    { id: 2, nombre: 'Empaques del Valle Ltda.', lleva: 'Bolsas, contenedores, servilletas y aluminio', dias: 3 }
-  ];
+  const clientes = N.clientes.map(c => ({ ...c }));
+  const proveedores = N.proveedores.map(p => ({ ...p }));
   const ahora = new Date();
   const pedidos = [];
   let n = 101;
@@ -508,21 +747,16 @@ function semilla() {
         const p = productos[Math.floor(r() * productos.length)];
         if (usados.has(p.id)) continue;
         usados.add(p.id);
-        lineas.push({ pid: p.id, cant: 1 + Math.floor(r() * 8), precio: p.precio, costo: p.costo });
+        lineas.push({ pid: p.id, cant: 1 + Math.floor(r() * N.maxCant), precio: p.precio, costo: p.costo });
       }
       const estado = d >= 2 ? 'Entregado' : d === 1 ? (k === 0 ? 'Pendiente' : 'Despachado') : 'Pendiente';
-      pedidos.push({ id: 'p' + n, num: 'PED-' + String(n).padStart(4, '0'), cli: 1 + Math.floor(r() * 6), fecha: f.toISOString(), estado, lineas });
+      pedidos.push({ id: 'p' + n, num: 'PED-' + String(n).padStart(4, '0'), cli: 1 + Math.floor(r() * clientes.length), fecha: f.toISOString(), estado, lineas });
       n++;
     }
   }
   const dAt = (d, h = 10) => { const f = new Date(); f.setDate(f.getDate() - d); f.setHours(h, 0, 0, 0); return f.toISOString(); };
   const lc = (pid, cant, rec) => ({ pid, cant, rec, costo: productos[pid - 1].costo });
-  const compras = [
-    { id: 'c21', num: 'COM-0021', prov: 1, fecha: dAt(12), esperada: dAt(10), estado: 'Recibida', lineas: [lc(1,60,60), lc(2,40,40), lc(6,30,30)] },
-    { id: 'c22', num: 'COM-0022', prov: 2, fecha: dAt(6), esperada: dAt(4), estado: 'Recibida', lineas: [lc(8,80,80), lc(9,40,40), lc(13,30,30)] },
-    { id: 'c23', num: 'COM-0023', prov: 1, fecha: dAt(2), esperada: dAt(-1), estado: 'Pendiente', lineas: [lc(7,50,0), lc(14,30,0), lc(4,40,0)] },
-    { id: 'c24', num: 'COM-0024', prov: 2, fecha: dAt(1), esperada: dAt(-2), estado: 'Pendiente', lineas: [lc(10,40,0), lc(12,20,0)] }
-  ];
+  const compras = N.compras.map(([id, num, prov, f, e, estado, ls]) => ({ id, num, prov, fecha: dAt(f), esperada: dAt(e), estado, lineas: ls.map(l => lc(...l)) }));
   return { v: 1, dia: ini(ahora).getTime(), productos, clientes, proveedores, pedidos, compras, sig: { ped: n, com: 25 }, miLista: { items: [], negocio: '', barrio: '' } };
 }
 /* Mueve todas las fechas los días que pasaron desde la última vez, para que «hoy» nunca quede vacío. */
@@ -553,7 +787,7 @@ const cli = id => S.clientes.find(c => c.id === +id);
 const prov = id => S.proveedores.find(p => p.id === +id);
 const ped = id => S.pedidos.find(p => p.id === id);
 const com = id => S.compras.find(c => c.id === id);
-const nomP = p => p.nombre + ' ' + p.medida;
+const nomP = p => p.nombre + N.sepMedida + p.medida;
 const totalP = p => p.lineas.reduce((s, l) => s + l.cant * l.precio, 0);
 const costoP = p => p.lineas.reduce((s, l) => s + l.cant * l.costo, 0);
 const totalC = c => c.lineas.reduce((s, l) => s + l.cant * l.costo, 0);
@@ -601,15 +835,15 @@ function grafico(serie) {
   const max = Math.max(1, ...serie.map(s => s.v));
   const paso = W / n, bw = paso * 0.64;
   let g = '';
-  for (let y = 1; y <= 3; y++) { const yy = pt + (H - pb - pt) * (1 - y / 3); g += `<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="#DDD6CC" stroke-dasharray="3 4"/>`; }
+  for (let y = 1; y <= 3; y++) { const yy = pt + (H - pb - pt) * (1 - y / 3); g += `<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" style="stroke:var(--linea)" stroke-dasharray="3 4"/>`; }
   serie.forEach((s, i) => {
     const h = (H - pb - pt) * s.v / max, x = i * paso + (paso - bw) / 2, y = H - pb - h, hoy = i === n - 1;
-    g += `<g><title>${s.d.getDate()} ${MESES[s.d.getMonth()]}: ${plata(s.v)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 1.5).toFixed(1)}" rx="2" fill="${hoy ? '#B0175F' : '#D8BC92'}"/>`;
+    g += `<g><title>${s.d.getDate()} ${MESES[s.d.getMonth()]}: ${plata(s.v)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 1.5).toFixed(1)}" rx="2" style="fill:var(${hoy ? '--sello-600' : '--kraft-300'})"/>`;
     g += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="eje${hoy ? ' hoy' : ''}">${hoy ? 'Hoy' : s.d.getDate()}</text></g>`;
     if ((s.v === max && !hoy) || hoy) g += `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="${i === 0 ? 'start' : hoy ? 'end' : 'middle'}" class="val">${corto(s.v)}</text>`;
   });
-  g += `<line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="#8C8174"/>`;
-  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas de los últimos ${n} días; la barra magenta es hoy">${g}</svg>`;
+  g += `<line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" style="stroke:var(--linea-campo)"/>`;
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas de los últimos ${n} días; la barra ${N.t.colorHoy} es hoy">${g}</svg>`;
 }
 const serieDias = dias => { const out = []; for (let h = dias - 1; h >= 0; h--) { const d = new Date(); d.setDate(d.getDate() - h); out.push({ d, h, v: ventasDia(h) }); } return out; };
 
@@ -626,10 +860,10 @@ V.inicio = () => {
   const serie = serieDias(14);
   const total14 = serie.reduce((s, x) => s + x.v, 0);
   return `
-  <div class="cab"><div><h1 class="h1">${hoy.getHours() < 12 ? 'Buenos días' : hoy.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches'}, Distribuidora Ejemplo</h1><p>${DSEM[hoy.getDay()][0].toUpperCase() + DSEM[hoy.getDay()].slice(1)} ${hoy.getDate()} de ${MESES_L[hoy.getMonth()]}. Esto es lo que pasa hoy en el negocio.</p></div>
+  <div class="cab"><div><h1 class="h1">${hoy.getHours() < 12 ? 'Buenos días' : hoy.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches'}, ${esc(N.t.saludo)}</h1><p>${DSEM[hoy.getDay()][0].toUpperCase() + DSEM[hoy.getDay()].slice(1)} ${hoy.getDate()} de ${MESES_L[hoy.getMonth()]}. Esto es lo que pasa hoy en el ${N.t.lugar}.</p></div>
     <div class="acciones"><button class="btn btn-p" data-a="nuevoPed">${ic('mas')}Nuevo pedido</button></div></div>
   <div class="kpis">
-    <div class="kpi" style="--c:var(--sello-600)"><span>Ventas de hoy</span><b>${plata(vHoy)}</b><small>${pedHoy} pedidos${vAyer ? `, ${dif >= 0 ? '+' : ''}${dif} % frente a ayer` : ''}</small></div>
+    <div class="kpi" style="--c:var(--kpi-ventas)"><span>Ventas de hoy</span><b>${plata(vHoy)}</b><small>${pedHoy} pedidos${vAyer ? `, ${dif >= 0 ? '+' : ''}${dif} % frente a ayer` : ''}</small></div>
     <div class="kpi" style="--c:var(--kraft-500)"><span>Ventas del mes</span><b>${plata(ventasMes())}</b><small>${MESES_L[hoy.getMonth()]} hasta hoy</small></div>
     <a class="kpi clic" href="#/pedidos" style="--c:var(--aviso)"><span>Pedidos por despachar</span><b>${pend.length}</b><small>${plata(pend.reduce((s, p) => s + totalP(p), 0))} por entregar</small></a>
     <a class="kpi clic" href="#/inventario" style="--c:var(--error)"><span>Productos con stock bajo</span><b>${bj.length}</b><small>${bj.filter(p => p.stock === 0).length} agotados</small></a>
@@ -715,7 +949,7 @@ function dlgNuevo() {
   <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Nuevo pedido</h2><p>Elige el cliente y suma productos. El total se calcula solo y al confirmar se descuenta de la bodega.</p></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
   <div class="dlg-cuerpo"><div class="np-grid"><div>
     <div class="grupo"><label class="lbl" for="np-cli">Cliente</label><select class="campo" id="np-cli"><option value="">Elige un cliente…</option>${S.clientes.map(c => `<option value="${c.id}"${+ui.np.cli === c.id ? ' selected' : ''}>${esc(c.nombre)} (${esc(c.barrio)})</option>`).join('')}</select></div>
-    <label class="lbl" for="np-q">Buscar producto</label><div class="buscador" style="max-width:none">${ic('buscar')}<input class="campo" id="np-q" type="search" placeholder="Vaso, bolsa, J1…" autocomplete="off"></div>
+    <label class="lbl" for="np-q">Buscar producto</label><div class="buscador" style="max-width:none">${ic('buscar')}<input class="campo" id="np-q" type="search" placeholder="${esc(N.t.npBuscar)}" autocomplete="off"></div>
     <div class="np-lista" id="np-lista">${npLista()}</div></div>
     <aside class="remision" id="np-rem" aria-live="polite">${npRem()}</aside></div></div>
   <footer class="dlg-pie"><div class="total">Total del pedido<b id="np-total">${plata(npTotal())}</b></div><button class="btn btn-b" data-a="cerrar">Cancelar</button><button class="btn btn-p" id="np-ok" data-a="npConfirmar" disabled>${ic('check')}Confirmar pedido</button></footer></div>`;
@@ -727,9 +961,9 @@ function crearPedido(cliId, it) {
     lineas: it.map(([id, c]) => { const pr = prod(id); pr.stock -= c; return { pid: pr.id, cant: c, precio: pr.precio, costo: pr.costo }; }) };
   S.pedidos.push(p); guardar();
   const paq = it.reduce((s, [, c]) => s + c, 0);
-  const rollos = it.every(([id]) => /^rollo/i.test(prod(id).pres));
-  const unidad = (rollos ? 'rollo' : 'paquete') + (paq === 1 ? '' : 's');
-  return { p, salida: `${paq === 1 ? 'Salió' : 'Salieron'} ${paq} ${unidad} de la bodega` };
+  const misma = it.every(([id]) => uniDe(prod(id)) === uniDe(prod(it[0][0])));
+  const u = misma ? uniDe(prod(it[0][0])) : N.mezcla;
+  return { p, salida: `${paq === 1 ? 'Salió' : 'Salieron'} ${paq} ${u[paq === 1 ? 0 : 1]} de la bodega` };
 }
 function npConfirmar() {
   const it = Object.entries(ui.np.items).filter(([, c]) => c > 0);
@@ -745,9 +979,8 @@ function npConfirmar() {
 function waMensaje() {
   const p = ped(ui.waPed); if (!p) return '';
   const c = cli(p.cli);
-  const lineas = p.lineas.map(l => { const pr = prod(l.pid); return `• ${l.cant} ${pr.pres} — ${nomP(pr)}`; }).join('\n');
-  if (ui.waTpl === 'camino') return `Hola, ${c.contacto} 👋\nTu pedido *${p.num}* ya va en camino 🚚\n\n${lineas}\n\n*Total a pagar: ${plata(totalP(p))}*\nLlega hoy a ${c.nombre}. Puedes pagar en efectivo o por transferencia.\n\nDistribuidora Ejemplo`;
-  return `Hola, ${c.contacto} 👋\nTe confirmamos el pedido *${p.num}* de ${c.nombre}:\n\n${lineas}\n\n*Total: ${plata(totalP(p))}*\nSi quieres cambiar algo, responde este mensaje antes de que salga el camión.\n\nGracias por comprarnos.\nDistribuidora Ejemplo`;
+  const lineas = p.lineas.map(l => { const pr = prod(l.pid); return `• ${l.cant} ${N.contarPor === 'unidad' ? unidadDe(pr, l.cant) : pr.pres} — ${nomP(pr)}`; }).join('\n');
+  return N.wa[ui.waTpl === 'camino' ? 'camino' : 'confirmar'](c, p, lineas, plata(totalP(p)));
 }
 const waBurbuja = txt => esc(txt).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
 V.whatsapp = () => {
@@ -772,7 +1005,7 @@ V.whatsapp = () => {
         <div class="chat-cuerpo">${msg ? `<div class="burbuja" id="wa-burbuja">${waBurbuja(msg)}<time>${hora(new Date())}</time></div>` : '<p class="vacio">Elige un cliente con pedidos para ver el mensaje.</p>'}</div>
       </div>
       <div class="wa-acciones"><button class="btn btn-b" data-a="copiar"${msg ? '' : ' disabled'}>${ic('copiar')}Copiar mensaje</button><a class="btn btn-wa" id="wa-link" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${ic('whatsapp')}Abrir en WhatsApp</a></div>
-      <p class="suave" style="font-size:13px;margin-top:10px">En la demo el enlace abre WhatsApp sin número: tú eliges a quién mandarlo. En La Bolsa va directo al chat del cliente.</p>
+      <p class="suave" style="font-size:13px;margin-top:10px">En la demo el enlace abre WhatsApp sin número: tú eliges a quién mandarlo. ${esc(N.t.waNota)}</p>
     </section>
   </div>`;
 };
@@ -792,7 +1025,7 @@ V.clientes = () => {
 };
 
 /* ---------- Productos ---------- */
-const CATS = ['Todas', 'Vasos', 'Platos', 'Cubiertos', 'Bolsas', 'Contenedores', 'Otros'];
+const CATS = ['Todas', ...N.cats];
 function prodTabla() {
   const q = ui.prodQ.toLowerCase().trim();
   const l = S.productos.filter(p => (ui.prodCat === 'Todas' || p.cat === ui.prodCat) && (!q || nomP(p).toLowerCase().includes(q)));
@@ -802,29 +1035,21 @@ function prodTabla() {
   </tbody></table></div>`;
 }
 V.productos = () => `
-  <div class="cab"><div><h1 class="h1">Productos</h1><p>${S.productos.length} productos en el catálogo, con su presentación, precio de venta y lo que te cuestan.</p></div></div>
-  <div class="filtros"><div class="buscador">${ic('buscar')}<label class="oculto" for="prod-q">Buscar producto</label><input class="campo" id="prod-q" type="search" placeholder="Buscar: vaso, 12 oz, J1…" value="${esc(ui.prodQ)}" autocomplete="off"></div></div>
+  <div class="cab"><div><h1 class="h1">Productos</h1><p>${S.productos.length} ${esc(N.t.prodSub)}</p></div></div>
+  <div class="filtros"><div class="buscador">${ic('buscar')}<label class="oculto" for="prod-q">Buscar producto</label><input class="campo" id="prod-q" type="search" placeholder="${esc(N.t.prodBuscar)}" value="${esc(ui.prodQ)}" autocomplete="off"></div></div>
   <div class="chips" role="group" aria-label="Categoría">${CATS.map(c => `<button class="chip" data-a="prodCat" data-v="${c}" aria-pressed="${ui.prodCat === c}">${c}</button>`).join('')}</div>
   <div id="prod-lista">${prodTabla()}</div>`;
 
 /* ---------- Catálogo público + Mi lista ---------- */
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const unaLinea = t => String(t || '').replace(/(\d),(\d)/g, '$1.$2').replace(/[,;+\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
-const esRollo = p => /^rollo/i.test(p.pres);
-const unidadDe = (p, n) => (esRollo(p) ? 'rollo' : 'paquete') + (n === 1 ? '' : 's');
+const uniDe = p => N.unidades[norm(p.pres).split(' ')[0]] || N.unidades[N.unidadBase];
+const unidadDe = (p, n) => uniDe(p)[n === 1 ? 0 : 1];
 const presU = p => p.pres.replace(/x\s*(\d)/i, 'x $1');
-const presNombre = (p, k) => k === 'caja' ? 'Caja x 10 ' + (esRollo(p) ? 'rollos' : 'paquetes') : presU(p);
+const presNombre = (p, k) => k === 'caja' ? N.mayor + uniDe(p)[1] : presU(p);
 const factor = k => k === 'caja' ? 10 : 1;
-const DIB = {
-  Vasos: '<path d="M13 9h22l-3.2 31a2 2 0 0 1-2 1.8H18.2a2 2 0 0 1-2-1.8z"/><path d="M14.3 20h19.4"/>',
-  Platos: '<ellipse cx="24" cy="26" rx="18" ry="8"/><ellipse cx="24" cy="25" rx="10" ry="4"/>',
-  Bolsas: '<path d="M10 16h28l-2 24H12z"/><path d="M18 16v-3a6 6 0 0 1 12 0v3"/>',
-  Contenedores: '<path d="M8 22h32l-3 16H11z"/><path d="M6 22l6-8h24l6 8"/>',
-  Cubiertos: '<path d="M16 6v12a3 3 0 0 0 6 0V6M19 6v36"/><path d="M32 6c-3 3-4 8-4 14h4v22"/>',
-  rollo: '<rect x="6" y="18" width="36" height="12" rx="2"/><circle cx="10" cy="24" r="2.5"/>',
-  otro: '<path d="M8 16l16-8 16 8v18l-16 8-16-8z"/><path d="M8 16l16 8 16-8M24 24v18"/>'
-};
-const dibujo = p => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIB[esRollo(p) ? 'rollo' : p.cat] || DIB.otro}</svg>`;
+const DIB = Object.assign({ otro: '<path d="M8 16l16-8 16 8v18l-16 8-16-8z"/><path d="M8 16l16 8 16-8M24 24v18"/>' }, N.dib);
+const dibujo = p => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIB[N.dibujoDe ? N.dibujoDe(p) : p.cat] || DIB.otro}</svg>`;
 const enLista = pid => S.miLista.items.find(it => it.pid === +pid);
 const catTotal = () => S.miLista.items.reduce((s, it) => { const p = prod(it.pid); return p ? s + it.cant * factor(it.k) * p.precio : s; }, 0);
 const catCats = () => ['Todo', ...CATS.filter(c => S.productos.some(p => p.cat === c))];
@@ -833,10 +1058,10 @@ const catLista = () => { const q = norm(ui.catQ); return S.productos.filter(p =>
 /* El mismo formato que mensajeDePedido de la app (catalogo.ts). */
 function catMensaje() {
   const L = S.miLista, n = unaLinea(L.negocio), b = unaLinea(L.barrio);
-  const lineas = L.items.filter(it => prod(it.pid)).map(it => { const p = prod(it.pid); return `${it.cant} ${unaLinea(presNombre(p, it.k))} de ${unaLinea(nomP(p))}`; });
+  const lineas = L.items.filter(it => prod(it.pid)).map(it => { const p = prod(it.pid), n = it.cant * factor(it.k); return N.contarPor === 'unidad' ? `${n} ${unidadDe(p, n)} de ${unaLinea(nomP(p))}` : `${it.cant} ${unaLinea(presNombre(p, it.k))} de ${unaLinea(nomP(p))}`; });
   const saludo = n ? `Hola, soy ${n}${b ? ` (${b})` : ''}.` : null;
-  if (!lineas.length) return saludo ? `${saludo}\nVi el catálogo y quiero hacer un pedido.` : 'Hola, vi el catálogo y quiero hacer un pedido.';
-  return [...(saludo ? [saludo, 'Quiero:'] : ['Hola, quiero:']), ...lineas, '¿Me confirmas disponibilidad y precio por cantidad?'].join('\n');
+  if (!lineas.length) return saludo ? `${saludo}\nVi el catálogo y ${N.t.quiero}` : 'Hola, vi el catálogo y ' + N.t.quiero;
+  return [...(saludo ? [saludo, 'Quiero:'] : ['Hola, quiero:']), ...lineas, N.t.pregunta].join('\n');
 }
 function catChat(enVentana) {
   const neg = unaLinea(S.miLista.negocio), hay = S.miLista.items.length;
@@ -847,7 +1072,7 @@ function catChat(enVentana) {
 }
 function catRejilla() {
   const l = catLista();
-  if (!l.length) { const q = ui.catQ.trim(); return `<li class="cat-vacio">${q ? `No encontramos “${esc(q)}”. Escríbanos por WhatsApp y le decimos si lo tenemos.` : 'No hay productos en esta categoría.'}</li>`; }
+  if (!l.length) { const q = ui.catQ.trim(); return `<li class="cat-vacio">${q ? `No encontramos “${esc(q)}”. ${esc(N.t.catNoHay)}` : 'No hay productos en esta categoría.'}</li>`; }
   return l.map(p => {
     const it = enLista(p.id), n = it ? it.cant : 0;
     return `<li class="cat-tarjeta"><div class="cat-foto">${dibujo(p)}</div><div class="cat-info"><span class="cat-nombre">${esc(p.nombre)}</span><span class="cat-medida">${esc(p.medida)}</span>
@@ -877,8 +1102,8 @@ function catCajon() {
   <section class="cat-cajon" id="cat-cajon" role="dialog" aria-modal="true" aria-label="Mi lista">
     <header><div><h3>Mi lista</h3><small id="cat-cajon-cuenta">${catCuenta()}</small></div><div class="cat-cajon-acc" id="cat-cajon-acc">${catAcc()}</div></header>
     <div class="cat-lineas-caja" id="cat-cajon-lista">${catLineas()}</div>
-    <div class="cat-cajon-pie"><p>Al por mayor sale más económico.</p>
-      <div class="cat-campos"><label><span>Nombre de tu negocio</span><input id="cat-negocio" type="text" placeholder="Ej.: Cafetería El Trigal" value="${esc(L.negocio)}" autocomplete="organization"></label><label><span>Barrio o zona</span><input id="cat-barrio" type="text" value="${esc(L.barrio)}"></label></div>
+    <div class="cat-cajon-pie"><p>${esc(N.t.cajonPie)}</p>
+      <div class="cat-campos"><label><span>${esc(N.t.campoNegocio)}</span><input id="cat-negocio" type="text" placeholder="${esc(N.t.campoEjemplo)}" value="${esc(L.negocio)}" autocomplete="organization"></label><label><span>Barrio o zona</span><input id="cat-barrio" type="text" value="${esc(L.barrio)}"></label></div>
       <p class="cat-total" id="cat-total">${catTotalHTML()}</p>
       <button type="button" class="cat-btn-wa cat-mandar" data-a="catMandar">${ic('whatsapp')}Mandar mi lista por WhatsApp</button></div>
   </section>`;
@@ -888,10 +1113,10 @@ V.catalogo = () => `
   <div class="cat-escena">
     <div class="cat-marco" id="cat-marco">
       <div class="cat-pantalla" id="cat-pantalla">
-        <div class="cat-cab"><h2>Distribuidora Ejemplo</h2><p>Desechables al por mayor y al detal</p>
-          <label class="oculto" for="cat-q">Buscar en el catálogo</label><input class="cat-buscar" id="cat-q" type="search" placeholder="Buscar vasos, bolsas, platos…" value="${esc(ui.catQ)}" autocomplete="off"></div>
+        <div class="cat-cab"><h2>${esc(N.nombre)}</h2><p>${esc(N.t.catSub)}</p>
+          <label class="oculto" for="cat-q">Buscar en el catálogo</label><input class="cat-buscar" id="cat-q" type="search" placeholder="${esc(N.t.catBuscar)}" value="${esc(ui.catQ)}" autocomplete="off"></div>
         <div class="cat-chips-caja"><div class="chips cat-chips" role="group" aria-label="Categorías">${catCats().map(c => `<button type="button" class="cat-chip" data-a="catCat" data-v="${c}" aria-pressed="${ui.catCat === c}">${c}</button>`).join('')}</div></div>
-        <p class="cat-nota">Estos son precios al detal. Al por mayor sale más económico: escríbanos con la cantidad y le cotizamos.</p>
+        <p class="cat-nota">${esc(N.t.catNota)}</p>
         <p class="oculto" id="cat-anuncio" aria-live="polite"></p>
         <ul class="cat-rejilla" id="cat-rejilla">${catRejilla()}</ul>
         <div class="cat-barra" id="cat-barra">${catBarra()}</div>
@@ -949,7 +1174,7 @@ function cerrarCajon(devolverFoco) {
 function dlgLlega() {
   const hay = S.miLista.items.length;
   return `<div class="dlg">
-  <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Así le llega a la Distribuidora Ejemplo</h2></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
+  <header class="dlg-cab"><div><h2 class="h2" id="dlg-titulo">Así le llega ${esc(N.t.llegaA)}</h2></div><button class="btn-ic" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></header>
   <div class="dlg-cuerpo">${catChat(true)}
     <p class="suave" style="font-size:14px;margin:10px 0 16px">En la vida real el mensaje sale del WhatsApp de su cliente y llega al suyo. En la demo no se envía nada.</p>
     ${hay ? `<div class="grupo" style="margin:0"><label class="lbl" for="cat-cli">Cliente</label><select class="campo" id="cat-cli"><option value="">Elegir cliente…</option>${S.clientes.map(c => `<option value="${c.id}"${String(c.id) === ui.catCli ? ' selected' : ''}>${esc(c.nombre)} (${esc(c.barrio)})</option>`).join('')}</select></div>` : ''}
@@ -1012,7 +1237,7 @@ V.inventario = () => {
   const F = { Todos: () => true, 'Stock bajo': p => nivel(p) !== 'ok', Agotados: p => p.stock === 0 };
   const l = S.productos.filter(F[ui.invFiltro]).slice().sort((a, b) => a.stock / a.minimo - b.stock / b.minimo);
   return `
-  <div class="cab"><div><h1 class="h1">Inventario</h1><p>Las cajas muestran cuánto queda; la raya negra es el mínimo de cada producto.</p></div></div>
+  <div class="cab"><div><h1 class="h1">Inventario</h1><p>${esc(N.t.invSub)}</p></div></div>
   <div class="kpis k3"><div class="kpi" style="--c:var(--kraft-500)"><span>Valor en bodega, al costo</span><b>${plata(valor)}</b></div>
     <div class="kpi" style="--c:var(--aviso)"><span>Con stock bajo</span><b>${bajos().length}</b></div>
     <div class="kpi" style="--c:var(--error)"><span>Agotados</span><b>${ag}</b></div></div>
@@ -1074,7 +1299,7 @@ function recepOk(id) {
   guardar(); ui.recep = false;
   abrirDlg(dlgCompra(id), true);
   render();
-  aviso(`Recepción registrada: entraron ${suma} paquetes a la bodega.`);
+  aviso(`Recepción registrada: ${suma === 1 ? 'entró 1 ' + N.mezcla[0] : `entraron ${suma} ${N.mezcla[1]}`} a la bodega.`);
 }
 
 /* ---------- Reportes ---------- */
@@ -1126,7 +1351,7 @@ function render() {
   $('#nav').innerHTML = navHTML();
   $('#main').innerHTML = V[ui.ruta]();
   $('#titulo-movil').textContent = TITULOS[ui.ruta];
-  document.title = TITULOS[ui.ruta] + ' · La Bolsa (demo)';
+  document.title = TITULOS[ui.ruta] + ' · ' + N.app + ' (demo)';
   marcarChips();
 }
 function ir(r) { if (location.hash === '#/' + r) render(); else location.hash = '#/' + r; }
